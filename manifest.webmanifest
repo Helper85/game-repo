@@ -1,0 +1,18 @@
+{
+  "name": "PlayJoy Arcade — Kids Playlearning Games",
+  "short_name": "PlayJoy",
+  "description": "Colorful, ad-free educational mini-games for kids inspired by Lingokids Playlearning.",
+  "start_url": "./index.html",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#E9F9FF",
+  "theme_color": "#3AC8FF",
+  "icons": [
+    {
+      "src": "./assets/icon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml",
+      "purpose": "any maskable"
+    }
+  ]
+}
