@@ -18,6 +18,9 @@ const DEFAULT_STATE = {
   gameStats: {},
   soundEnabled: true,
   voiceEnabled: true,
+  bgmEnabled: true,
+  muted: false,
+  preMute: null,
 };
 
 function cloneDefaults() {
@@ -90,23 +93,72 @@ export function createStore() {
   }
 
   function toggleSound() {
-    state = { ...state, soundEnabled: !state.soundEnabled };
+    const next = !state.soundEnabled;
+    state = { ...state, soundEnabled: next, muted: next ? false : state.muted && !state.voiceEnabled && !state.bgmEnabled };
     save();
     return state.soundEnabled;
   }
 
   function toggleVoice() {
-    state = { ...state, voiceEnabled: !state.voiceEnabled };
+    const next = !state.voiceEnabled;
+    state = { ...state, voiceEnabled: next, muted: next ? false : state.muted && !state.soundEnabled && !state.bgmEnabled };
     save();
     return state.voiceEnabled;
   }
 
-  function toggleMuteAll() {
-    const anyOn = state.soundEnabled || state.voiceEnabled;
-    const next = !anyOn;
-    state = { ...state, soundEnabled: next, voiceEnabled: next };
+  function toggleBgm({ unmuteIfMuted = false } = {}) {
+    if (unmuteIfMuted && state.muted) {
+      const prev = state.preMute || { soundEnabled: true, voiceEnabled: true, bgmEnabled: true };
+      state = {
+        ...state,
+        muted: false,
+        preMute: null,
+        soundEnabled: prev.soundEnabled,
+        voiceEnabled: prev.voiceEnabled,
+        bgmEnabled: true,
+      };
+      save();
+      return true;
+    }
+    const next = !state.bgmEnabled;
+    state = { ...state, bgmEnabled: next };
+    if (state.muted && state.preMute) {
+      state = { ...state, preMute: { ...state.preMute, bgmEnabled: next } };
+    }
     save();
-    return next;
+    return state.bgmEnabled;
+  }
+
+  function toggleMuteAll() {
+    const anyOn = !state.muted && (state.soundEnabled || state.voiceEnabled || state.bgmEnabled);
+    if (anyOn) {
+      state = {
+        ...state,
+        muted: true,
+        preMute: {
+          soundEnabled: state.soundEnabled,
+          voiceEnabled: state.voiceEnabled,
+          bgmEnabled: state.bgmEnabled,
+        },
+        soundEnabled: false,
+        voiceEnabled: false,
+        bgmEnabled: false,
+      };
+      save();
+      return false;
+    }
+    const prev = state.preMute || { soundEnabled: true, voiceEnabled: true, bgmEnabled: true };
+    const restored = prev.soundEnabled || prev.voiceEnabled || prev.bgmEnabled
+      ? prev
+      : { soundEnabled: true, voiceEnabled: true, bgmEnabled: true };
+    state = {
+      ...state,
+      muted: false,
+      preMute: null,
+      ...restored,
+    };
+    save();
+    return true;
   }
 
   function learnWord(word, category = 'general') {
@@ -217,6 +269,7 @@ export function createStore() {
     setCharacter,
     toggleSound,
     toggleVoice,
+    toggleBgm,
     toggleMuteAll,
     learnWord,
     recordRound,

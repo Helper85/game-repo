@@ -157,6 +157,18 @@ export function openParentGateModal({ store, audio, onReset }) {
           },
         },
         `English Voice: ${state.voiceEnabled ? 'ON' : 'OFF'}`
+      ),
+      el(
+        'button',
+        {
+          className: `kid-btn ${state.bgmEnabled ? 'mint' : 'white'}`,
+          onClick: () => {
+            store.toggleBgm();
+            audio.play('pop');
+            renderDashboard();
+          },
+        },
+        `Music (BGM): ${state.bgmEnabled ? 'ON' : 'OFF'}`
       )
     );
 

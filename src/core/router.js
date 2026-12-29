@@ -21,13 +21,23 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
   let currentSpeakPrompt = '';
   let hudNodes = null;
   let celebrateTimer = null;
+  let welcomeTimer = null;
+  let viewUnsubscribe = null;
   let hubScrollTop = 0;
   let buddyScrollLeft = 0;
 
   function clearActiveGame() {
+    if (viewUnsubscribe) {
+      viewUnsubscribe();
+      viewUnsubscribe = null;
+    }
     if (celebrateTimer) {
       clearTimeout(celebrateTimer);
       celebrateTimer = null;
+    }
+    if (welcomeTimer) {
+      clearTimeout(welcomeTimer);
+      welcomeTimer = null;
     }
     if (activeCleanup && typeof activeCleanup === 'function') {
       try {
@@ -35,6 +45,9 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       } catch {
         // Ignore cleanup errors on rapid exit
       }
+    }
+    if (typeof audio.setBgmSuppressed === 'function') {
+      audio.setBgmSuppressed(false);
     }
     if (typeof audio.stopSpeech === 'function') {
       audio.stopSpeech();
@@ -59,8 +72,9 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     const state = store.getState();
     const buddy = getCharacterById(state.characterId);
 
+    root.classList.add('is-hub');
     root.innerHTML = '';
-    root.appendChild(renderClouds());
+    root.appendChild(el('div', { className: 'hub-stars-layer', 'aria-hidden': 'true' }));
 
     const shell = el('div', { className: 'hub-shell' });
 
@@ -105,7 +119,7 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       el('span', { className: 'star-jar-progress' }, `🎁 ${state.giftStarsProgress}/${STARS_PER_GIFT}`)
     );
 
-    const anyAudioOn = state.soundEnabled || state.voiceEnabled;
+    const isAudioOn = (s) => !s.muted && (s.soundEnabled || s.voiceEnabled || s.bgmEnabled);
     const soundBtn = el(
       'button',
       {
@@ -114,7 +128,6 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
         onClick: () => {
           audio.unlock();
           const on = store.toggleMuteAll();
-          soundBtn.textContent = on ? '🔊' : '🔇';
           if (on) {
             audio.play('pop');
           } else {
@@ -122,8 +135,29 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
           }
         },
       },
-      anyAudioOn ? '🔊' : '🔇'
+      isAudioOn(state) ? '🔊' : '🔇'
     );
+
+    const bgmBtn = el(
+      'button',
+      {
+        className: 'icon-btn',
+        'aria-label': 'Toggle Music',
+        title: 'Background Music',
+        style: { opacity: !state.muted && state.bgmEnabled ? '1' : '0.45' },
+        onClick: () => {
+          audio.unlock();
+          store.toggleBgm({ unmuteIfMuted: true });
+          audio.play('pop');
+        },
+      },
+      '🎵'
+    );
+
+    viewUnsubscribe = store.subscribe((s) => {
+      soundBtn.textContent = isAudioOn(s) ? '🔊' : '🔇';
+      bgmBtn.style.opacity = !s.muted && s.bgmEnabled ? '1' : '0.45';
+    });
 
     const stickerBtn = el(
       'button',
@@ -157,7 +191,7 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       'header',
       { className: 'hub-header' },
       brandPill,
-      el('div', { className: 'hub-actions' }, starBtn, stickerBtn, soundBtn, parentBtn)
+      el('div', { className: 'hub-actions' }, starBtn, stickerBtn, bgmBtn, soundBtn, parentBtn)
     );
 
     // Shuffle Hero Banner
@@ -240,6 +274,9 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
         );
         if (stats.stars > 0) {
           stage.appendChild(el('span', { className: 'game-card-stars' }, `★ ${stats.stars}`));
+        }
+        if (stats.plays > 0) {
+          stage.appendChild(el('span', { className: 'game-card-done', title: 'Completed!' }, '✓'));
         }
 
         return el(
@@ -391,6 +428,7 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     const state = store.getState();
     const buddy = getCharacterById(state.characterId);
 
+    root.classList.remove('is-hub');
     root.innerHTML = '';
     root.appendChild(renderClouds());
 
@@ -453,8 +491,12 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
           }
         },
       },
-      state.soundEnabled || state.voiceEnabled ? '🔊' : '🔇'
+      !state.muted && (state.soundEnabled || state.voiceEnabled || state.bgmEnabled) ? '🔊' : '🔇'
     );
+
+    viewUnsubscribe = store.subscribe((s) => {
+      soundBtn.textContent = !s.muted && (s.soundEnabled || s.voiceEnabled || s.bgmEnabled) ? '🔊' : '🔇';
+    });
 
     const topbar = el(
       'header',
@@ -523,6 +565,14 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
 
     currentSpeakPrompt = gameEntry.GAME_META.title;
     const mounted = gameEntry.mountGame(stageMount, ctx);
+    const welcomeChar = el('div', { className: 'buddy-welcome-char' });
+    welcomeChar.innerHTML = buddy.svg('cheer');
+    const welcomeSplash = el('div', { className: 'buddy-welcome-flash', 'aria-hidden': 'true' }, welcomeChar);
+    stageMount.appendChild(welcomeSplash);
+    welcomeTimer = setTimeout(() => {
+      welcomeTimer = null;
+      welcomeSplash.remove();
+    }, 600);
     if (mounted && typeof mounted.unmount === 'function') {
       activeCleanup = mounted.unmount;
     } else if (typeof mounted === 'function') {

@@ -10,26 +10,34 @@ export const GAME_META = {
   accent: '#DFF2FF',
   shade: '#90D5FF',
   iconSvg: `
-    <svg viewBox="0 0 140 96" width="126" height="86" aria-hidden="true">
-      <circle cx="24" cy="22" r="5" fill="#74C0FC" opacity="0.8"/>
-      <circle cx="118" cy="24" r="6" fill="#63E6BE" opacity="0.85"/>
-      <polygon points="108,58 111,64 117,65 112,69 113,75 108,72 103,75 104,69 99,65 105,64" fill="#FFD43B"/>
-      <g transform="translate(30 12)">
-        <path d="M12 22 C12 9 23 5 30 11 C34 14 38 14 42 11 C49 5 60 9 60 22 C60 36 55 44 53 60 C52 67 45 68 42 61 L39 50 C37 46 35 46 33 50 L30 61 C27 68 20 67 19 60 C17 44 12 36 12 22 Z" fill="#FFFFFF" stroke="#0CA678" stroke-width="3.2" stroke-linejoin="round"/>
-        <circle cx="27" cy="29" r="3" fill="#232042"/>
-        <circle cx="45" cy="29" r="3" fill="#232042"/>
-        <circle cx="22" cy="34" r="3.5" fill="#FF8FA3" opacity="0.6"/>
-        <circle cx="50" cy="34" r="3.5" fill="#FF8FA3" opacity="0.6"/>
-        <path d="M29 36 Q36 43 43 36" fill="none" stroke="#232042" stroke-width="2.6" stroke-linecap="round"/>
+    <svg viewBox="0 0 180 120" width="100%" height="100%" aria-hidden="true">
+      <rect width="180" height="120" rx="16" fill="#CCF3FF"/>
+      <g stroke="#FFFFFF" stroke-width="2" opacity="0.65">
+        <path d="M0 28H180M0 56H180M0 84H180M36 0V92M72 0V92M108 0V92M144 0V92"/>
       </g>
-      <g transform="translate(56 44) rotate(-22)">
-        <rect x="18" y="16" width="52" height="9" rx="4.5" fill="#29B6FF" stroke="#0E8FD6" stroke-width="2"/>
-        <rect x="0" y="6" width="22" height="11" rx="3" fill="#FFFFFF" stroke="#0CA678" stroke-width="2"/>
-        <line x1="6" y1="6" x2="6" y2="17" stroke="#63E6BE" stroke-width="2"/>
-        <line x1="11" y1="6" x2="11" y2="17" stroke="#63E6BE" stroke-width="2"/>
-        <line x1="16" y1="6" x2="16" y2="17" stroke="#63E6BE" stroke-width="2"/>
-        <circle cx="11" cy="5" r="4.5" fill="#E6FCF5" stroke="#63E6BE" stroke-width="1.5"/>
+      <rect x="0" y="92" width="180" height="28" fill="#8BE3D0"/>
+      <rect x="26" y="10" width="84" height="72" rx="18" fill="#FFFFFF" stroke="#38BDF8" stroke-width="4"/>
+      <rect x="33" y="17" width="70" height="58" rx="12" fill="#E0F7FF"/>
+      <circle cx="144" cy="24" r="7" fill="#FFFFFF" opacity="0.9"/>
+      <circle cx="158" cy="36" r="5" fill="#72EFDD" opacity="0.9"/>
+      <circle cx="20" cy="40" r="6" fill="#74C0FC" opacity="0.8"/>
+      <g transform="translate(39 14)">
+        <path d="M10 22 C10 9 21 5 28 11 C32 14 36 14 40 11 C47 5 58 9 58 22 C58 36 53 44 51 60 C50 67 43 68 40 61 L37 50 C35 46 33 46 31 50 L28 61 C25 68 18 67 17 60 C15 44 10 36 10 22 Z" fill="#FFFFFF" stroke="#0CA678" stroke-width="3.2" stroke-linejoin="round"/>
+        <circle cx="25" cy="29" r="3" fill="#232042"/>
+        <circle cx="43" cy="29" r="3" fill="#232042"/>
+        <circle cx="20" cy="34" r="3.5" fill="#FF8FA3" opacity="0.6"/>
+        <circle cx="48" cy="34" r="3.5" fill="#FF8FA3" opacity="0.6"/>
+        <path d="M27 36 Q34 43 41 36" fill="none" stroke="#232042" stroke-width="2.6" stroke-linecap="round"/>
       </g>
+      <g transform="translate(96 58) rotate(-20)">
+        <rect x="16" y="14" width="58" height="10" rx="5" fill="#0284C7" stroke="#075985" stroke-width="2"/>
+        <rect x="-2" y="5" width="22" height="12" rx="4" fill="#FFFFFF" stroke="#0CA678" stroke-width="2"/>
+        <line x1="4" y1="5" x2="4" y2="17" stroke="#63E6BE" stroke-width="2"/>
+        <line x1="9" y1="5" x2="9" y2="17" stroke="#63E6BE" stroke-width="2"/>
+        <line x1="14" y1="5" x2="14" y2="17" stroke="#63E6BE" stroke-width="2"/>
+        <circle cx="9" cy="4" r="5" fill="#E6FCF5" stroke="#63E6BE" stroke-width="1.5"/>
+      </g>
+      <polygon points="148,74 152,82 160,83 154,88 155,96 148,92 141,96 142,88 136,83 144,82" fill="#FFD43B" stroke="#F08C00" stroke-width="1.5"/>
     </svg>
   `,
 };
@@ -439,13 +447,21 @@ const STYLES = `
 function renderMouthSvg(isGleaming = false) {
   return `
     <svg class="bs-scene-svg" viewBox="0 0 360 260" aria-hidden="true">
-      <rect x="0" y="0" width="360" height="260" fill="#FFF4EC"/>
+      <rect x="0" y="0" width="360" height="260" fill="#DDF6FF"/>
+      <g stroke="#FFFFFF" stroke-width="2" opacity="0.65">
+        <path d="M0 44H360M0 88H360M0 132H360M0 176H360M60 0V220M120 0V220M180 0V220M240 0V220M300 0V220"/>
+      </g>
+      <rect x="0" y="210" width="360" height="50" fill="#B2F2BB"/>
+      <rect x="0" y="206" width="360" height="8" fill="#63E6BE"/>
+      <!-- Bathroom Mirror Frame & Sunny Window Glow -->
+      <rect x="34" y="16" width="292" height="226" rx="36" fill="#FFFFFF" stroke="#74C0FC" stroke-width="5"/>
+      <rect x="44" y="26" width="272" height="206" rx="28" fill="#FFF4EC"/>
       <circle cx="52" cy="146" r="24" fill="#FFA8A8" opacity="0.45"/>
       <circle cx="308" cy="146" r="24" fill="#FFA8A8" opacity="0.45"/>
-      <circle cx="105" cy="40" r="10" fill="#232042"/>
-      <circle cx="101" cy="36" r="3.5" fill="#FFFFFF"/>
-      <circle cx="255" cy="40" r="10" fill="#232042"/>
-      <circle cx="251" cy="36" r="3.5" fill="#FFFFFF"/>
+      <circle cx="105" cy="48" r="10" fill="#232042"/>
+      <circle cx="101" cy="44" r="3.5" fill="#FFFFFF"/>
+      <circle cx="255" cy="48" r="10" fill="#232042"/>
+      <circle cx="251" cy="44" r="3.5" fill="#FFFFFF"/>
 
       <!-- Outer friendly lips -->
       <path d="M52 130 C52 72 308 72 308 130 C308 212 258 232 180 232 C102 232 52 212 52 130 Z" fill="#FF6B8B" stroke="#D6336C" stroke-width="5"/>
@@ -492,8 +508,16 @@ function renderMouthSvg(isGleaming = false) {
 function renderHandsSvg(isGleaming = false) {
   return `
     <svg class="bs-scene-svg" viewBox="0 0 360 260" aria-hidden="true">
-      <rect x="0" y="0" width="360" height="260" fill="#EFFBFF"/>
-      <circle cx="180" cy="130" r="115" fill="#E6FCF5" opacity="0.7"/>
+      <rect x="0" y="0" width="360" height="260" fill="#DFF5FF"/>
+      <g stroke="#FFFFFF" stroke-width="2" opacity="0.6">
+        <path d="M0 44H360M0 88H360M0 132H360M0 176H360M60 0V220M120 0V220M180 0V220M240 0V220M300 0V220"/>
+      </g>
+      <!-- Cozy Sink Faucet & Basin -->
+      <path d="M156 0 V24 Q156 40 176 40 H184 Q196 40 196 26" fill="none" stroke="#94A3B8" stroke-width="12" stroke-linecap="round"/>
+      <circle cx="180" cy="14" r="9" fill="#38BDF8"/>
+      <ellipse cx="180" cy="215" rx="146" ry="38" fill="#FFFFFF" stroke="#74C0FC" stroke-width="5"/>
+      <ellipse cx="180" cy="212" rx="122" ry="26" fill="#C5F6FA"/>
+      <circle cx="180" cy="128" r="102" fill="#E6FCF5" opacity="0.65"/>
 
       <!-- Left cartoon hand -->
       <g fill="#FFD8BE" stroke="#E5A984" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round">

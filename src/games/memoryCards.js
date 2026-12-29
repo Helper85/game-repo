@@ -10,25 +10,28 @@ export const GAME_META = {
   accent: '#FFF0F7',
   shade: '#FFADD6',
   iconSvg: `
-    <svg viewBox="0 0 140 96" width="126" height="86" aria-hidden="true">
-      <g transform="translate(18 14) rotate(-10 24 34)">
-        <rect x="0" y="0" width="48" height="68" rx="11" fill="#FF66B3" stroke="#FFFFFF" stroke-width="3.5"/>
-        <rect x="5" y="5" width="38" height="58" rx="7" fill="none" stroke="#FFC9E3" stroke-width="2" stroke-dasharray="4 3"/>
-        <polygon points="24,18 28,28 39,28 30,35 33,45 24,39 15,45 18,35 9,28 20,28" fill="#FFD43B"/>
+    <svg viewBox="0 0 180 120" width="100%" height="100%" aria-hidden="true">
+      <rect width="180" height="120" rx="16" fill="#FFE3F1"/>
+      <circle cx="24" cy="22" r="5" fill="#FFADD6"/>
+      <circle cx="158" cy="26" r="6" fill="#74C0FC"/>
+      <polygon points="154,84 157,91 164,92 159,97 160,104 154,100 148,104 149,97 144,92 151,91" fill="#FFD43B"/>
+      <g transform="translate(22 18) rotate(-11 30 42)">
+        <rect x="0" y="0" width="58" height="82" rx="14" fill="#FF66B3" stroke="#FFFFFF" stroke-width="4"/>
+        <rect x="6" y="6" width="46" height="70" rx="9" fill="none" stroke="#FFC9E3" stroke-width="2.2" stroke-dasharray="4 3"/>
+        <polygon points="29,22 34,34 47,35 37,43 40,56 29,49 18,56 21,43 11,35 24,34" fill="#FFD43B"/>
       </g>
-      <g transform="translate(64 10) rotate(8 27 36)">
-        <rect x="0" y="0" width="54" height="72" rx="12" fill="#FFFFFF" stroke="#FF85C0" stroke-width="3.5"/>
-        <circle cx="27" cy="31" r="16" fill="#FFA94D"/>
-        <circle cx="27" cy="31" r="11" fill="#FFD43B"/>
-        <circle cx="23" cy="29" r="2" fill="#232042"/>
-        <circle cx="31" cy="29" r="2" fill="#232042"/>
-        <polygon points="25,33 29,33 27,36" fill="#D9480F"/>
-        <path d="M23 38 Q27 41 31 38" fill="none" stroke="#232042" stroke-width="2" stroke-linecap="round"/>
-        <rect x="13" y="54" width="28" height="7" rx="3.5" fill="#FF66B3"/>
+      <g transform="translate(82 14) rotate(8 34 44)">
+        <rect x="0" y="0" width="68" height="90" rx="15" fill="#FFFFFF" stroke="#FF85C0" stroke-width="4"/>
+        <circle cx="34" cy="39" r="22" fill="#F76707"/>
+        <circle cx="20" cy="24" r="6.5" fill="#FFA94D"/>
+        <circle cx="48" cy="24" r="6.5" fill="#FFA94D"/>
+        <circle cx="34" cy="40" r="16" fill="#FFD43B"/>
+        <circle cx="28" cy="37" r="2.4" fill="#232042"/>
+        <circle cx="40" cy="37" r="2.4" fill="#232042"/>
+        <polygon points="31,42 37,42 34,46" fill="#D9480F"/>
+        <path d="M29 48 Q34 52 39 48" fill="none" stroke="#232042" stroke-width="2" stroke-linecap="round"/>
+        <rect x="16" y="68" width="36" height="9" rx="4.5" fill="#FF66B3"/>
       </g>
-      <circle cx="126" cy="20" r="4" fill="#FFD43B"/>
-      <circle cx="14" cy="22" r="3" fill="#29B6FF"/>
-      <circle cx="124" cy="76" r="3.5" fill="#20C997"/>
     </svg>
   `,
 };
@@ -393,11 +396,27 @@ const STYLES = `
   align-items: center;
   justify-content: space-between;
   gap: 10px;
-  padding: 8px 14px;
+  padding: 6px 12px;
   border-radius: 18px;
   background: #FFFFFF;
   border: 2px solid #FFE0EF;
   box-shadow: 0 4px 0 #FAD2E5;
+  flex-shrink: 0;
+}
+
+.mc-banner-left {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.mc-buddy-mini {
+  width: 34px;
+  height: 34px;
+  border-radius: 50%;
+  overflow: hidden;
+  border: 2px solid #FFADD6;
   flex-shrink: 0;
 }
 
@@ -708,9 +727,16 @@ export function mountGame(container, ctx) {
 
   const root = el('div', { className: 'mc-root' });
   const styleEl = el('style', {}, STYLES);
+  const buddyMiniEl = el('div', { className: 'mc-buddy-mini', style: { background: ctx.character.bg } });
+  buddyMiniEl.innerHTML = ctx.character.svg('happy');
   const roundLabelEl = el('div', { className: 'mc-round-badge' });
   const pairsPillEl = el('div', { className: 'mc-stats-pill' });
-  const bannerEl = el('div', { className: 'mc-banner' }, roundLabelEl, pairsPillEl);
+  const bannerEl = el(
+    'div',
+    { className: 'mc-banner' },
+    el('div', { className: 'mc-banner-left' }, buddyMiniEl, roundLabelEl),
+    pairsPillEl
+  );
   const boardWrapEl = el('div', { className: 'mc-board-wrap' });
 
   root.append(styleEl, bannerEl, boardWrapEl);
@@ -833,6 +859,7 @@ export function mountGame(container, ctx) {
     cardState.flipped = true;
     cardState.el.classList.add('flipped');
     flippedCards.push(cardState);
+    buddyMiniEl.innerHTML = ctx.character.svg('thinking');
 
     ctx.audio.speak(cardState.data.label);
     ctx.learnWord(cardState.data.word, activeRound.category, false);
@@ -845,6 +872,7 @@ export function mountGame(container, ctx) {
 
     if (first.data.word === second.data.word) {
       matchedPairs += 1;
+      buddyMiniEl.innerHTML = ctx.character.svg('cheer');
       first.matched = true;
       second.matched = true;
       first.el.classList.add('matched', 'just-matched');
@@ -890,6 +918,7 @@ export function mountGame(container, ctx) {
       }
     } else {
       addTimer(() => {
+        buddyMiniEl.innerHTML = ctx.character.svg('happy');
         ctx.audio.play('oops');
         first.el.classList.add('wobble');
         second.el.classList.add('wobble');
