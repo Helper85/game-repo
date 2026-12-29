@@ -347,6 +347,10 @@ export function createAudioEngine(store) {
     }
   }
 
+  function speakSlow(text, opts = {}) {
+    return speak(text, { ...opts, rate: opts.rate ?? 0.72, pitch: opts.pitch ?? 1.06 });
+  }
+
   function celebratePhrase() {
     const phrase = PHRASES[Math.floor(Math.random() * PHRASES.length)];
     speak(phrase);
@@ -367,6 +371,7 @@ export function createAudioEngine(store) {
     play,
     playNote,
     speak,
+    speakSlow,
     stopSpeech,
     celebratePhrase,
     startBgm,

@@ -1,3 +1,4 @@
+import { ALL_WORDS, LEARNING_LEVELS, lookupWord } from '../core/curriculum.js';
 import { el, getOverlayRoot } from '../core/utils.js';
 
 export function openParentGateModal({ store, audio, onReset }) {
@@ -154,13 +155,45 @@ export function openParentGateModal({ store, audio, onReset }) {
       )
     );
 
+    const masteredCount = Object.values(state.wordStats || {}).filter((s) => s.mastered).length;
+
     const stats = el(
       'div',
       { className: 'stats-grid' },
       el('div', { className: 'stat-box' }, el('strong', {}, state.totalStarsEarned), el('span', {}, 'Total Stars')),
       el('div', { className: 'stat-box' }, el('strong', {}, totalPlays), el('span', {}, 'Rounds Played')),
       el('div', { className: 'stat-box' }, el('strong', {}, state.unlockedStickers.length), el('span', {}, 'Stickers')),
-      el('div', { className: 'stat-box' }, el('strong', {}, state.learnedWords.length), el('span', {}, 'English Words'))
+      el(
+        'div',
+        { className: 'stat-box' },
+        el('strong', {}, `${state.learnedWords.length}/${ALL_WORDS.length}`),
+        el('span', {}, `Words (★${masteredCount} Mastered)`)
+      )
+    );
+
+    const levelSection = el(
+      'div',
+      { className: 'level-section' },
+      el('strong', { style: { fontFamily: 'var(--font-display)', fontSize: '0.95rem' } }, '초등 영어 난이도 (Learning Level):'),
+      el(
+        'div',
+        { className: 'level-btn-row' },
+        ...LEARNING_LEVELS.map((lvl) =>
+          el(
+            'button',
+            {
+              className: `kid-btn ${state.learningLevel === lvl.id ? 'purple' : 'white'}`,
+              style: { minHeight: '48px', padding: '6px 14px', fontSize: '0.88rem' },
+              onClick: () => {
+                store.setLearningLevel(lvl.id);
+                audio.play('pop');
+                renderDashboard();
+              },
+            },
+            lvl.label
+          )
+        )
+      )
     );
 
     const controls = el(
@@ -201,19 +234,46 @@ export function openParentGateModal({ store, audio, onReset }) {
           },
         },
         `Music (BGM): ${state.bgmEnabled ? 'ON' : 'OFF'}`
+      ),
+      el(
+        'button',
+        {
+          className: `kid-btn ${state.koreanHints ? 'yellow' : 'white'}`,
+          onClick: () => {
+            store.toggleKoreanHints();
+            audio.play('pop');
+            renderDashboard();
+          },
+        },
+        `한글 힌트: ${state.koreanHints ? 'ON' : 'OFF'}`
       )
     );
 
     const wordsSection = el(
       'div',
       { style: { textAlign: 'left', marginTop: '12px' } },
-      el('strong', { style: { fontFamily: 'var(--font-display)' } }, 'English Words Practiced:'),
+      el('strong', { style: { fontFamily: 'var(--font-display)' } }, 'English Words Practiced (탭해서 발음 듣기):'),
       state.learnedWords.length === 0
         ? el('p', { style: { color: 'var(--ink-soft)', margin: '6px 0' } }, 'Play any mini-game to start collecting words!')
         : el(
             'div',
             { className: 'word-chip-row', style: { justifyContent: 'flex-start' } },
-            ...state.learnedWords.slice(-24).map((item) => el('span', { className: 'word-chip' }, item.word))
+            ...state.learnedWords.slice(-24).map((item) => {
+              const info = lookupWord(item.word);
+              const label = state.koreanHints ? `🔊 ${item.word} (${info.ko})` : `🔊 ${item.word}`;
+              return el(
+                'button',
+                {
+                  className: 'word-chip-btn',
+                  onClick: () => {
+                    audio.unlock();
+                    audio.play('pop');
+                    audio.speak(item.word);
+                  },
+                },
+                label
+              );
+            })
           )
     );
 
@@ -261,7 +321,7 @@ export function openParentGateModal({ store, audio, onReset }) {
           )
     );
 
-    card.append(header, stats, controls, wordsSection, resetArea);
+    card.append(header, stats, levelSection, controls, wordsSection, resetArea);
   }
 
   if (unlocked) {

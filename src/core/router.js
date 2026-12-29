@@ -1,5 +1,6 @@
 import { CHARACTERS, getCharacterById } from './characters.js';
 import { STARS_PER_GIFT } from './store.js';
+import { lookupWord } from './curriculum.js';
 import { renderStickerBadgeSvg } from './stickers.js';
 import {
   confettiBurst,
@@ -19,9 +20,12 @@ import {
   getOverlayRoot,
 } from './utils.js';
 import { openStickerBookModal } from '../ui/stickerBook.js';
+import { openWordBookModal } from '../ui/wordBook.js';
 import { openParentGateModal } from '../ui/parentGate.js';
 
 const GAME_DISPLAY = {
+  'phonics-builder': { ko: '파닉스 스펠링', cat: 'english', buddies: ['pip', 'momo'] },
+  'sentence-maker': { ko: '영어 문장', cat: 'english', buddies: ['bibi', 'poko'] },
   'dentist-visit': { ko: '치과 의사', cat: 'life', buddies: ['nori', 'poko'] },
   'animal-stack': { ko: '동물 쌓기', cat: 'action', buddies: ['momo', 'pip'] },
   'music-piano': { ko: '무지개 피아노', cat: 'create', buddies: ['bibi', 'nori'] },
@@ -36,10 +40,11 @@ const GAME_DISPLAY = {
 
 const CATEGORIES = [
   { id: 'all', icon: '🎮', label: '전체' },
-  { id: 'life', icon: '🦷', label: '생활·요리' },
-  { id: 'action', icon: '🐾', label: '동물·액션' },
-  { id: 'brain', icon: '🧩', label: '두뇌·퍼즐' },
-  { id: 'create', icon: '🎹', label: '음악·만들기' },
+  { id: 'english', icon: '🔤', label: '영어' },
+  { id: 'life', icon: '🦷', label: '생활' },
+  { id: 'action', icon: '🐾', label: '액션' },
+  { id: 'brain', icon: '🧩', label: '두뇌' },
+  { id: 'create', icon: '🎹', label: '음악' },
 ];
 
 export function createAppRouter({ root, store, audio, games, shuffleGame }) {
@@ -220,11 +225,6 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       '⚙️'
     );
 
-    viewUnsubscribe = store.subscribe((s) => {
-      soundBtn.textContent = isAudioOn(s) ? '🔊' : '🔇';
-      bgmBtn.style.opacity = !s.muted && s.bgmEnabled ? '1' : '0.48';
-    });
-
     const topBar = el(
       'header',
       { className: 'lk-header' },
@@ -250,7 +250,6 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
           if (stripEl.scrollWidth <= stripEl.clientWidth) return;
           const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
           if (delta !== 0) {
-            stripEl.style.scrollSnapType = 'none';
             stripEl.scrollLeft += delta;
             e.preventDefault();
           }
@@ -261,11 +260,7 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       stripEl.addEventListener(
         'pointerdown',
         (e) => {
-          if (e.pointerType !== 'mouse') {
-            stripEl.style.scrollSnapType = '';
-            return;
-          }
-          if (e.button !== 0) return;
+          if (e.pointerType !== 'mouse' || e.button !== 0) return;
           dragging = true;
           moved = false;
           startStageX = toStagePointer(e.clientX, e.clientY).x;
@@ -280,10 +275,7 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
           (e) => {
             if (!dragging) return;
             const dx = toStagePointer(e.clientX, e.clientY).x - startStageX;
-            if (!moved && Math.abs(dx) > 6) {
-              moved = true;
-              stripEl.style.scrollSnapType = 'none';
-            }
+            if (!moved && Math.abs(dx) > 6) moved = true;
             if (moved) {
               stripEl.scrollLeft = startScrollLeft - dx;
             }
@@ -419,6 +411,26 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       el('span', { className: 'lk-world-tag' }, '셔플')
     );
 
+    const wordBookTagEl = el('span', { className: 'lk-world-tag' }, `단어장 ${state.learnedWords.length}`);
+    const wordBookMedallion = el(
+      'button',
+      {
+        className: 'lk-world-circle lk-world-special',
+        style: { '--ring-color': '#20C997', background: 'linear-gradient(135deg, #20C997, #29B6FF)' },
+        'aria-label': 'English Word Book and Quiz',
+        onClick: () => {
+          audio.unlock();
+          audio.play('star');
+          carouselScrollLeft = carousel.scrollLeft;
+          buddyScrollLeft = worldRow.scrollLeft;
+          openWordBookModal({ store, audio });
+        },
+      },
+      el('span', { style: { fontSize: '1.85rem' } }, '📖'),
+      wordBookTagEl
+    );
+
+    const stickerTagEl = el('span', { className: 'lk-world-tag' }, `스티커 ${state.unlockedStickers.length}`);
     const stickerMedallion = el(
       'button',
       {
@@ -428,14 +440,16 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
         onClick: () => {
           audio.unlock();
           audio.play('star');
+          carouselScrollLeft = carousel.scrollLeft;
+          buddyScrollLeft = worldRow.scrollLeft;
           openStickerBookModal({ store, audio });
         },
       },
       el('span', { style: { fontSize: '1.85rem' } }, '🎨'),
-      el('span', { className: 'lk-world-tag' }, `스티커 ${state.unlockedStickers.length}`)
+      stickerTagEl
     );
 
-    worldRow.append(shuffleMedallion, stickerMedallion);
+    worldRow.append(shuffleMedallion, wordBookMedallion, stickerMedallion);
 
     // Floating Purple Category Dock (matching bottom pill in video 00:53)
     const dockButtons = CATEGORIES.map((cat) => {
@@ -462,6 +476,7 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     });
 
     const dockPill = el('nav', { className: 'lk-bottom-dock', 'aria-label': 'Game Categories' }, ...dockButtons.map((d) => d.el));
+    const giftBadgeEl = el('span', { className: 'lk-gift-badge' }, `${state.giftStarsProgress}/${STARS_PER_GIFT}`);
     const giftCornerBtn = el(
       'button',
       {
@@ -474,8 +489,17 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
         },
       },
       el('span', {}, '🎁'),
-      el('span', { className: 'lk-gift-badge' }, `${state.giftStarsProgress}/${STARS_PER_GIFT}`)
+      giftBadgeEl
     );
+
+    viewUnsubscribe = store.subscribe((s) => {
+      soundBtn.textContent = isAudioOn(s) ? '🔊' : '🔇';
+      bgmBtn.style.opacity = !s.muted && s.bgmEnabled ? '1' : '0.48';
+      starPill.textContent = `★ ${s.stars}`;
+      giftBadgeEl.textContent = `${s.giftStarsProgress}/${STARS_PER_GIFT}`;
+      wordBookTagEl.textContent = `단어장 ${s.learnedWords.length}`;
+      stickerTagEl.textContent = `스티커 ${s.unlockedStickers.length}`;
+    });
 
     const footerBand = el('div', { className: 'lk-footer-band' }, dockPill, giftCornerBtn);
 
@@ -525,12 +549,37 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       )
     );
 
+    const previewNote = el(
+      'div',
+      { className: 'celebrate-word-preview' },
+      words && words.length > 0 ? '👆 단어를 눌러 예문을 들어보세요!' : ''
+    );
+
     const wordChips =
       words && words.length > 0
         ? el(
             'div',
             { className: 'word-chip-row celebrate-words' },
-            ...[...new Set(words)].slice(0, 6).map((w) => el('span', { className: 'word-chip' }, w))
+            ...[...new Set(words)].slice(0, 6).map((w) => {
+              const info = lookupWord(w);
+              const label = state.koreanHints ? `🔊 ${w} (${info.ko})` : `🔊 ${w}`;
+              return el(
+                'button',
+                {
+                  className: 'word-chip-btn',
+                  ariaLabel: `Hear word ${w}`,
+                  onClick: () => {
+                    audio.unlock();
+                    audio.play('pop');
+                    audio.speak(`${w}! ${info.sentence}`);
+                    previewNote.textContent = state.koreanHints
+                      ? `“${info.sentence}” (${info.sentenceKo})`
+                      : `“${info.sentence}”`;
+                  },
+                },
+                label
+              );
+            })
           )
         : null;
 
@@ -541,9 +590,9 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       giftSection = el(
         'div',
         { className: 'gift-box-card' },
-        el('strong', { style: { fontFamily: 'var(--font-display)', fontSize: '1.05rem' } }, '🎁 New Sticker Unlocked!'),
+        el('strong', { style: { fontFamily: 'var(--font-display)', fontSize: '0.96rem' } }, '🎁 New Sticker Unlocked!'),
         stickerEl,
-        el('div', { style: { fontWeight: 800, color: '#9C5700' } }, result.unlockedSticker.name)
+        el('div', { style: { fontWeight: 800, color: '#9C5700', fontSize: '0.86rem' } }, result.unlockedSticker.name)
       );
     } else {
       giftSection = el(
@@ -554,19 +603,23 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     }
 
     const backdrop = el('div', { className: 'modal-backdrop' });
+    const heroCol = el(
+      'div',
+      { className: 'celebrate-hero' },
+      buddyBox,
+      el('h2', { className: 'celebrate-title' }, 'Amazing Play!'),
+      starsRow,
+      summary ? el('p', { className: 'celebrate-summary' }, summary) : null,
+      giftSection
+    );
+    const wordsCol = wordChips
+      ? el('div', { className: 'celebrate-words-box' }, wordChips, previewNote)
+      : null;
+
     const card = el(
       'div',
-      { className: 'modal-card celebrate-card' },
-      el(
-        'div',
-        { className: 'celebrate-body' },
-        buddyBox,
-        el('h2', { className: 'celebrate-title' }, 'Amazing Play!'),
-        starsRow,
-        summary ? el('p', { className: 'celebrate-summary' }, summary) : null,
-        wordChips,
-        giftSection
-      ),
+      { className: 'modal-card wide celebrate-card' },
+      el('div', { className: 'celebrate-body' }, heroCol, wordsCol),
       el(
         'div',
         { className: 'celebrate-actions' },
@@ -676,9 +729,20 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       character: buddy,
       audio,
       isShuffleMode: false,
+      getLevel: () => store.getState().learningLevel || 'elementary',
+      showKoreanHints: () => store.getState().koreanHints !== false,
       learnWord(word, category = gameEntry.GAME_META.id, showToast = false) {
         store.learnWord(word, category);
-        if (showToast) showWordToast(String(word).toUpperCase());
+        if (showToast) {
+          const info = lookupWord(word);
+          const msg = store.getState().koreanHints && info.ko !== info.word
+            ? `${String(word).toUpperCase()} · ${info.ko}`
+            : String(word).toUpperCase();
+          showWordToast(msg);
+        }
+      },
+      practiceWord(word, mastered = false, category = gameEntry.GAME_META.id) {
+        store.practiceWord(word, mastered, category);
       },
       setHud({ progressCurrent, progressTotal, speakText } = {}) {
         if (!hudNodes) return;

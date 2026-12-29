@@ -290,7 +290,6 @@ button:focus-visible {
   overflow-x: auto;
   overflow-y: auto;
   padding: 4px 4px;
-  scroll-snap-type: x proximity;
   scrollbar-width: none;
   -webkit-overflow-scrolling: touch;
 }
@@ -365,21 +364,27 @@ button:focus-visible {
 
 .lk-card-check {
   position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: clamp(38px, 10cqh, 54px);
-  height: clamp(38px, 10cqh, 54px);
+  top: 6px;
+  right: 6px;
+  width: clamp(26px, 7cqh, 34px);
+  height: clamp(26px, 7cqh, 34px);
   border-radius: 50%;
   display: grid;
   place-items: center;
-  font-size: clamp(1.25rem, 3.6cqh, 1.75rem);
+  font-size: clamp(0.9rem, 2.4cqh, 1.15rem);
   font-weight: 900;
   color: #20C997;
   background: #FFFFFF;
-  border: 4px solid #20C997;
-  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.28);
+  border: 3px solid #20C997;
+  box-shadow: 0 4px 10px rgba(0, 0, 0, 0.22);
   pointer-events: none;
+}
+
+@container (max-height: 410px) {
+  .lk-card-buddies { top: 2px; }
+  .lk-mini-face { width: 16px; height: 16px; border-width: 1.5px; }
+  .lk-card-check { top: 3px; right: 3px; width: 20px; height: 20px; font-size: 0.78rem; border-width: 2.5px; }
+  .lk-card-label { left: 6px; bottom: 5px; padding: 2px 8px; }
 }
 
 /* Bottom Row: Circular Medallions */
@@ -971,4 +976,483 @@ button:focus-visible {
   .lk-dock-btn { padding: 4px 10px; }
   .lk-orange-pill span:first-child { font-size: 0.78rem; }
   .lk-star-pill { padding: 6px 10px; font-size: 0.86rem; }
+}
+
+/* Interactive Word Chips & Parent Level Selector */
+.word-chip-btn {
+  display: inline-flex;
+  align-items: center;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #EDF7FF;
+  border: 2px solid #A5D8FF;
+  color: #0E70B8;
+  font-family: var(--font-display);
+  font-weight: 700;
+  font-size: 0.84rem;
+}
+.word-chip-btn:active { transform: scale(0.95); background: #D0EBFF; }
+
+.celebrate-word-preview {
+  min-height: 18px;
+  margin: 4px 0 2px;
+  font-size: 0.84rem;
+  font-weight: 800;
+  color: #087F5B;
+}
+
+.level-section {
+  margin: 10px 0 6px;
+  padding: 10px;
+  border-radius: 18px;
+  background: #F8F5FF;
+  border: 2px solid #E5DBFF;
+}
+
+.level-btn-row {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: center;
+  gap: 8px;
+  margin-top: 8px;
+}
+
+/* Word Book & Quiz Modal */
+.wb-modal-card {
+  height: 92%;
+  max-height: 92%;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 14px;
+  overflow: hidden;
+  text-align: left;
+  container-type: size;
+  container-name: wb;
+}
+
+.wb-header {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  flex-wrap: wrap;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.wb-title-wrap {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 6px;
+  min-width: 0;
+}
+
+.wb-tabs {
+  flex: 0 0 auto;
+  display: flex;
+  gap: 6px;
+}
+
+.wb-tab-btn,
+.wb-mini-btn {
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 12px;
+  font-size: 0.88rem;
+}
+
+.wb-body-area {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.wb-cards-split,
+.wb-quiz-split {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.wb-cards-pane {
+  flex: 1 1 0;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.wb-topic-row {
+  flex: 0 0 auto;
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  overflow-x: auto;
+  overflow-y: auto;
+  padding: 2px;
+  scrollbar-width: none;
+}
+.wb-topic-row::-webkit-scrollbar { display: none; }
+
+.wb-topic-chip {
+  flex: 0 0 auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  min-width: 48px;
+  min-height: 48px;
+  padding: 6px 12px;
+  border-radius: 999px;
+  background: #F1F5F9;
+  border: 2px solid #E2E8F0;
+  color: var(--ink);
+  font-weight: 700;
+  font-size: 0.84rem;
+  white-space: nowrap;
+}
+.wb-topic-chip.active {
+  background: #845EF7;
+  border-color: #5F3DC4;
+  color: #FFFFFF;
+}
+
+.wb-spotlight {
+  flex: 0 0 auto;
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 10px 12px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFF9DB 0%, #E7F5FF 100%);
+  border: 3px solid #A5D8FF;
+}
+
+.wb-spot-head {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.wb-spot-emoji {
+  font-size: 2.1rem;
+  flex-shrink: 0;
+}
+
+.wb-spot-info {
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.wb-spot-title-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 5px;
+}
+
+.wb-spot-word {
+  font-family: var(--font-display);
+  font-size: 1.25rem;
+  color: #1864AB;
+}
+
+.wb-phonics-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  color: #D9480F;
+  font-size: 0.76rem;
+  font-weight: 800;
+}
+
+.wb-grade-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #F3EEFF;
+  color: #5F3DC4;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.wb-mastered-tag {
+  padding: 2px 8px;
+  border-radius: 999px;
+  background: #FFF3BF;
+  color: #9C5700;
+  font-size: 0.74rem;
+  font-weight: 800;
+}
+
+.wb-spot-ko {
+  font-size: 0.85rem;
+  font-weight: 800;
+  color: #D9480F;
+  margin-top: 2px;
+}
+
+.wb-spot-sent {
+  font-size: 0.86rem;
+  font-weight: 700;
+  color: #2B2D42;
+  margin-top: 2px;
+}
+
+.wb-spot-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+
+.wb-grid-wrap {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  padding: 2px;
+}
+
+.wb-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(106px, 1fr));
+  gap: 7px;
+}
+
+.wb-word-card {
+  position: relative;
+  min-width: 48px;
+  min-height: 74px;
+  padding: 6px 5px;
+  border-radius: 16px;
+  background: #FFFFFF;
+  border: 2.5px solid #E2E8F0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  text-align: center;
+}
+.wb-word-card.selected {
+  border-color: #29B6FF;
+  background: #E7F5FF;
+  box-shadow: 0 4px 0 #74C0FC;
+}
+.wb-word-card.mastered {
+  border-color: #FFD43B;
+}
+
+.wb-badge-star,
+.wb-badge-seen {
+  position: absolute;
+  top: 4px;
+  right: 6px;
+  font-size: 0.78rem;
+  font-weight: 900;
+  color: #F08C00;
+}
+.wb-badge-seen { color: #20C997; }
+
+.wb-card-emoji { font-size: 1.4rem; line-height: 1.1; }
+.wb-card-en { font-family: var(--font-display); font-size: 0.94rem; color: #232042; }
+.wb-card-ko { font-size: 0.74rem; font-weight: 800; color: #5E5B7D; }
+
+/* Word Book Quiz Mode */
+.wb-quiz-prompt {
+  flex: 0 0 auto;
+  padding: 10px 12px;
+  border-radius: 18px;
+  background: #F8F5FF;
+  border: 2px solid #D0BFFF;
+  text-align: center;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  gap: 6px;
+}
+
+.wb-quiz-progress {
+  font-size: 0.82rem;
+  font-weight: 800;
+  color: #5F3DC4;
+}
+
+.wb-quiz-question {
+  font-family: var(--font-display);
+  font-size: clamp(0.95rem, 2.2cqw, 1.14rem);
+  color: #232042;
+}
+
+.wb-meaning-hint {
+  padding: 6px 14px;
+  border-radius: 999px;
+  background: #FFFFFF;
+  border: 2px solid #E5DBFF;
+  font-weight: 800;
+  font-size: 0.96rem;
+  color: #5F3DC4;
+}
+
+.wb-quiz-options {
+  flex: 1 1 0;
+  min-height: 0;
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  grid-template-rows: repeat(2, minmax(64px, 1fr));
+  gap: 8px;
+}
+
+.wb-quiz-opt {
+  min-width: 48px;
+  min-height: 64px;
+  padding: 6px 8px;
+  border-radius: 18px;
+  background: #FFFFFF;
+  border: 3px solid #E2E8F0;
+  box-shadow: 0 4px 0 #D8E2F0;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+}
+.wb-quiz-opt:active:not(:disabled) { transform: translateY(2px); }
+.wb-quiz-opt.correct {
+  background: #E6FCF5;
+  border-color: #20C997;
+  box-shadow: 0 4px 0 #0CA678;
+}
+.wb-quiz-opt.wrong {
+  opacity: 0.42;
+  border-color: #FF8787;
+}
+
+.wb-opt-emoji { font-size: 1.4rem; line-height: 1.05; }
+.wb-opt-word { font-family: var(--font-display); font-size: 1rem; color: #232042; }
+.wb-opt-ko { font-size: 0.76rem; font-weight: 800; color: #5E5B7D; }
+
+.wb-quiz-done {
+  margin: auto 0;
+  text-align: center;
+  padding: 12px 10px;
+  border-radius: 20px;
+  background: linear-gradient(135deg, #FFF9DB 0%, #E6FCF5 100%);
+  border: 3px solid #63E6BE;
+}
+
+/* Compact 2-column Celebration & WordBook layout on Phone Landscape */
+@container (max-height: 460px) {
+  .modal-backdrop {
+    padding: 6px;
+  }
+  .celebrate-card {
+    max-height: 96%;
+    padding: 8px 12px;
+  }
+  .celebrate-body {
+    display: grid;
+    grid-template-columns: minmax(160px, 0.85fr) 1.35fr;
+    align-items: center;
+    gap: 8px;
+  }
+  .celebrate-buddy {
+    width: 38px;
+    height: 38px;
+  }
+  .celebrate-title {
+    font-size: 1.05rem;
+  }
+  .stars-row {
+    margin: 1px 0 2px;
+    gap: 5px;
+  }
+  .big-star {
+    font-size: 1.45rem;
+  }
+  .celebrate-summary {
+    margin: 1px 0 3px;
+    font-size: 0.78rem;
+  }
+  .gift-box-card {
+    margin: 3px auto 0;
+    padding: 4px 8px;
+  }
+  .sticker-reveal {
+    width: 34px;
+    height: 34px;
+    margin: 2px auto;
+  }
+  .gift-progress-note {
+    font-size: 0.78rem;
+    margin: 2px 0;
+  }
+  .celebrate-words-box {
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 3px;
+  }
+  .word-chip-row.celebrate-words {
+    gap: 4px;
+    margin: 2px 0;
+  }
+  .word-chip-btn {
+    min-height: 48px;
+    padding: 2px 8px;
+    font-size: 0.74rem;
+  }
+  .celebrate-word-preview {
+    min-height: 16px;
+    margin: 2px 0 0;
+    font-size: 0.78rem;
+    line-height: 1.15;
+  }
+  .celebrate-actions {
+    margin-top: 4px;
+    padding-top: 5px;
+  }
+}
+
+@container wb (max-height: 420px) and (min-width: 500px) {
+  .wb-header {
+    flex-wrap: nowrap;
+    margin-bottom: 6px;
+    gap: 5px;
+  }
+  .wb-title-wrap .word-chip {
+    display: none;
+  }
+  .wb-tab-btn,
+  .wb-mini-btn {
+    padding: 4px 10px;
+    font-size: 0.82rem;
+  }
+  .wb-cards-split,
+  .wb-quiz-split {
+    display: grid;
+    grid-template-columns: minmax(210px, 44%) minmax(0, 1fr);
+    align-items: stretch;
+    gap: 8px;
+  }
+  .wb-spotlight {
+    justify-content: space-between;
+    padding: 8px 10px;
+    gap: 6px;
+    overflow-y: auto;
+  }
+  .wb-spot-actions .wb-mini-btn {
+    padding: 4px 10px;
+    font-size: 0.8rem;
+  }
+  .wb-quiz-opt {
+    min-height: 58px;
+  }
 }

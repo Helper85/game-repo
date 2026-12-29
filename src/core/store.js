@@ -15,10 +15,13 @@ const DEFAULT_STATE = {
     space: [],
   },
   learnedWords: [],
+  wordStats: {},
   gameStats: {},
   soundEnabled: true,
   voiceEnabled: true,
   bgmEnabled: true,
+  koreanHints: true,
+  learningLevel: 'elementary',
   muted: false,
   preMute: null,
 };
@@ -53,10 +56,15 @@ export function createStore() {
             ...(parsed.placedStickers || {}),
           },
           gameStats: parsed.gameStats || {},
+          wordStats: parsed.wordStats || {},
           unlockedStickers: Array.isArray(parsed.unlockedStickers)
             ? parsed.unlockedStickers
             : ['pizza', 'star'],
           learnedWords: Array.isArray(parsed.learnedWords) ? parsed.learnedWords : [],
+          koreanHints: typeof parsed.koreanHints === 'boolean' ? parsed.koreanHints : true,
+          learningLevel: ['starter', 'elementary', 'plus'].includes(parsed.learningLevel)
+            ? parsed.learningLevel
+            : 'elementary',
         };
       }
     } catch {
@@ -161,63 +169,137 @@ export function createStore() {
     return true;
   }
 
+  function upsertWordStat(wordStatsMap, learnedList, cleanWord, category, { seenInc = 0, practiceInc = 0, mastered = false } = {}) {
+    if (!cleanWord) return;
+    const now = Date.now();
+    if (!learnedList.some((item) => item.word === cleanWord)) {
+      learnedList.push({ word: cleanWord, category, seenAt: now });
+    }
+    const prev = wordStatsMap[cleanWord] || {
+      seen: 0,
+      practiced: 0,
+      mastered: false,
+      category,
+      lastSeenAt: now,
+    };
+    wordStatsMap[cleanWord] = {
+      ...prev,
+      category: prev.category || category,
+      seen: prev.seen + seenInc,
+      practiced: prev.practiced + practiceInc,
+      mastered: Boolean(prev.mastered || mastered),
+      lastSeenAt: now,
+    };
+  }
+
+  function applyStarsAndGift(count) {
+    const safeStars = Math.max(1, Math.min(5, Math.round(count)));
+    let nextProgress = state.giftStarsProgress + safeStars;
+    let unlockedNow = null;
+    let nextUnlocked = state.unlockedStickers;
+
+    if (nextProgress >= STARS_PER_GIFT) {
+      nextProgress = nextProgress % STARS_PER_GIFT;
+      const locked = STICKERS.filter((s) => !nextUnlocked.includes(s.id));
+      if (locked.length > 0) {
+        unlockedNow = locked[Math.floor(Math.random() * locked.length)];
+        nextUnlocked = [...nextUnlocked, unlockedNow.id];
+      }
+    }
+    return { safeStars, nextProgress, unlockedNow, nextUnlocked };
+  }
+
+  function toggleKoreanHints() {
+    state = { ...state, koreanHints: !state.koreanHints };
+    save();
+    return state.koreanHints;
+  }
+
+  function setLearningLevel(level) {
+    if (!['starter', 'elementary', 'plus'].includes(level)) return;
+    state = { ...state, learningLevel: level };
+    save();
+  }
+
   function learnWord(word, category = 'general') {
     if (!word) return;
     const clean = String(word).trim().toLowerCase();
     if (!clean) return;
-    const exists = state.learnedWords.some((item) => item.word === clean);
-    if (!exists) {
-      state = {
-        ...state,
-        learnedWords: [...state.learnedWords, { word: clean, category, seenAt: Date.now() }],
-      };
-      save();
-    }
+    const nextLearned = [...state.learnedWords];
+    const nextStats = { ...state.wordStats };
+    upsertWordStat(nextStats, nextLearned, clean, category, { seenInc: 1 });
+    state = {
+      ...state,
+      learnedWords: nextLearned,
+      wordStats: nextStats,
+    };
+    save();
+  }
+
+  function practiceWord(word, mastered = false, category = 'quiz') {
+    if (!word) return;
+    const clean = String(word).trim().toLowerCase();
+    if (!clean) return;
+    const nextLearned = [...state.learnedWords];
+    const nextStats = { ...state.wordStats };
+    upsertWordStat(nextStats, nextLearned, clean, category, { seenInc: 1, practiceInc: 1, mastered });
+    state = {
+      ...state,
+      learnedWords: nextLearned,
+      wordStats: nextStats,
+    };
+    save();
+  }
+
+  function addBonusStar(count = 1) {
+    const reward = applyStarsAndGift(count);
+    state = {
+      ...state,
+      stars: state.stars + reward.safeStars,
+      totalStarsEarned: state.totalStarsEarned + reward.safeStars,
+      giftStarsProgress: reward.nextProgress,
+      unlockedStickers: reward.nextUnlocked,
+    };
+    save();
+    return {
+      earnedStars: reward.safeStars,
+      unlockedSticker: reward.unlockedNow,
+      giftStarsProgress: reward.nextProgress,
+    };
   }
 
   function recordRound({ gameId, stars = 1, score = 0, words = [] }) {
-    const safeStars = Math.max(1, Math.min(3, Math.round(stars)));
-    let nextProgress = state.giftStarsProgress + safeStars;
-    let unlockedNow = null;
-
-    if (nextProgress >= STARS_PER_GIFT) {
-      nextProgress = nextProgress % STARS_PER_GIFT;
-      const locked = STICKERS.filter((s) => !state.unlockedStickers.includes(s.id));
-      if (locked.length > 0) {
-        unlockedNow = locked[Math.floor(Math.random() * locked.length)];
-        state.unlockedStickers = [...state.unlockedStickers, unlockedNow.id];
-      }
-    }
-
+    const reward = applyStarsAndGift(Math.min(3, stars));
     const prevGame = state.gameStats[gameId] || { plays: 0, bestScore: 0, stars: 0 };
     const nextLearned = [...state.learnedWords];
+    const nextStats = { ...state.wordStats };
     words.forEach((w) => {
       const clean = String(w).trim().toLowerCase();
-      if (clean && !nextLearned.some((item) => item.word === clean)) {
-        nextLearned.push({ word: clean, category: gameId, seenAt: Date.now() });
-      }
+      upsertWordStat(nextStats, nextLearned, clean, gameId, { seenInc: 1, practiceInc: 1 });
     });
 
     state = {
       ...state,
-      stars: state.stars + safeStars,
-      totalStarsEarned: state.totalStarsEarned + safeStars,
-      giftStarsProgress: nextProgress,
+      stars: state.stars + reward.safeStars,
+      totalStarsEarned: state.totalStarsEarned + reward.safeStars,
+      giftStarsProgress: reward.nextProgress,
+      unlockedStickers: reward.nextUnlocked,
       learnedWords: nextLearned,
+      wordStats: nextStats,
       gameStats: {
         ...state.gameStats,
         [gameId]: {
           plays: prevGame.plays + 1,
           bestScore: Math.max(prevGame.bestScore, score),
-          stars: prevGame.stars + safeStars,
+          stars: prevGame.stars + reward.safeStars,
         },
       },
     };
     save();
     return {
-      earnedStars: safeStars,
-      unlockedSticker: unlockedNow,
-      giftStarsProgress: nextProgress,
+      earnedStars: reward.safeStars,
+      unlockedSticker: reward.unlockedNow,
+      giftStarsProgress: reward.nextProgress,
     };
   }
 
@@ -271,7 +353,11 @@ export function createStore() {
     toggleVoice,
     toggleBgm,
     toggleMuteAll,
+    toggleKoreanHints,
+    setLearningLevel,
     learnWord,
+    practiceWord,
+    addBonusStar,
     recordRound,
     addPlacedSticker,
     movePlacedSticker,
