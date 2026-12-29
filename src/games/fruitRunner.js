@@ -36,6 +36,7 @@ const TAU = Math.PI * 2;
 
 export function mountGame(container, ctx) {
   const { el, drawBuddyCanvas } = ctx.utils;
+  const getStageRect = ctx.utils.getStageRect || ((n) => n.getBoundingClientRect());
   const canvas = el('canvas', {
     'aria-label': 'Tap or press Space or Up to jump. Jump again in the air!',
     style: { position: 'absolute', inset: 0, width: '100%', height: '100%', touchAction: 'none' },
@@ -59,7 +60,7 @@ export function mountGame(container, ctx) {
   let nextVoice = 0, retryAt = 0, finale = 0, burstAt = 0, popup = null;
 
   function resize() {
-    const bounds = canvas.getBoundingClientRect();
+    const bounds = getStageRect(canvas);
     dpr = window.devicePixelRatio || 1;
     // Work in logical units so resizing preserves the current jump and approach times.
     unit = Math.min(Math.max(1, bounds.width) / 360, Math.max(1, bounds.height) / 460, 1.65);

@@ -1,5 +1,5 @@
 import { STICKER_SCENES, STICKERS, renderStickerBadgeSvg } from '../core/stickers.js';
-import { clamp, el } from '../core/utils.js';
+import { clamp, el, getOverlayRoot, getStageRect, toStagePointer } from '../core/utils.js';
 
 export function openStickerBookModal({ store, audio }) {
   let activeSceneId = STICKER_SCENES[0].id;
@@ -96,13 +96,14 @@ export function openStickerBookModal({ store, audio }) {
         } catch {
           // Continue safely if capture is rejected
         }
-        const rect = canvas.getBoundingClientRect();
+        const rect = getStageRect(canvas);
         if (!rect.width || !rect.height) return;
 
         const onMove = (moveEv) => {
           if (moveEv.pointerId !== ev.pointerId) return;
-          const x = clamp(((moveEv.clientX - rect.left) / rect.width) * 100, 8, 92);
-          const y = clamp(((moveEv.clientY - rect.top) / rect.height) * 100, 10, 90);
+          const pt = toStagePointer(moveEv.clientX, moveEv.clientY);
+          const x = clamp(((pt.x - rect.left) / rect.width) * 100, 8, 92);
+          const y = clamp(((pt.y - rect.top) / rect.height) * 100, 10, 90);
           node.style.left = `${x}%`;
           node.style.top = `${y}%`;
         };
@@ -119,8 +120,9 @@ export function openStickerBookModal({ store, audio }) {
         const onUp = (upEv) => {
           if (upEv.pointerId !== ev.pointerId) return;
           cleanup();
-          const x = clamp(((upEv.clientX - rect.left) / rect.width) * 100, 8, 92);
-          const y = clamp(((upEv.clientY - rect.top) / rect.height) * 100, 10, 90);
+          const pt = toStagePointer(upEv.clientX, upEv.clientY);
+          const x = clamp(((pt.x - rect.left) / rect.width) * 100, 8, 92);
+          const y = clamp(((pt.y - rect.top) / rect.height) * 100, 10, 90);
           store.movePlacedSticker(scene.id, item.uid, Number(x.toFixed(1)), Number(y.toFixed(1)));
         };
 
@@ -207,5 +209,5 @@ export function openStickerBookModal({ store, audio }) {
   }
 
   render();
-  document.body.appendChild(backdrop);
+  (getOverlayRoot() || document.body).appendChild(backdrop);
 }

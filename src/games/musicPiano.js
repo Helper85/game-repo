@@ -266,6 +266,7 @@ const STYLES = `
   align-items: center;
   justify-content: space-between;
   gap: 6px;
+  padding: 0 202px 0 56px;
   flex-wrap: wrap;
 }
 
@@ -688,14 +689,14 @@ const STYLES = `
   }
 }
 
-/* Short landscape (e.g. 667x331) compact horizontal layout */
-@container mp (max-height: 370px) {
+/* Short landscape (e.g. 667x375 / 844x390) compact horizontal layout */
+@container mp (max-height: 430px) {
   .mp-root {
     padding: 6px;
     gap: 6px;
   }
   .mp-upper {
-    flex: 0 0 116px;
+    flex: 0 0 clamp(156px, 47cqh, 178px);
     flex-direction: row;
     align-items: stretch;
     gap: 8px;
@@ -708,6 +709,7 @@ const STYLES = `
   }
   .mp-stage-top {
     flex-wrap: nowrap;
+    padding: 0 4px 0 54px;
   }
   .mp-song-badge {
     min-height: 32px;
@@ -748,8 +750,9 @@ const STYLES = `
   }
   .mp-controls-panel {
     flex: 0 0 auto;
-    justify-content: center;
+    justify-content: flex-start;
     gap: 6px;
+    padding-top: 54px;
   }
   .mp-instruments {
     display: flex;
@@ -775,8 +778,8 @@ const STYLES = `
   .mp-keyboard-shell {
     flex: 1 1 auto;
     height: auto;
-    min-height: 92px;
-    padding: 18px 6px 8px;
+    min-height: 86px;
+    padding: 16px 6px 8px;
     border-radius: 20px;
   }
   .mp-key {

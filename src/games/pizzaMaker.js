@@ -125,7 +125,7 @@ const CSS = `
   container-type: size; container-name: pzm; touch-action: none; user-select: none; -webkit-user-select: none;
   background: linear-gradient(180deg, #FFF6EC 0%, #FFE9D6 62%, #F6CFA6 62.2%, #EDBD8C 100%); font-family: var(--font-display); color: var(--ink); }
 .pzm-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 6px; padding: 8px; }
-.pzm-top { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; min-height: 76px; width: 100%; max-width: 560px; margin: 0 auto; }
+.pzm-top { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; min-height: 76px; width: auto; max-width: 620px; margin: 0 202px 0 56px; }
 .pzm-buddy { flex: 0 0 auto; width: 66px; aspect-ratio: 1; border-radius: 50%; border: 4px solid #fff; overflow: hidden;
   box-shadow: 0 4px 0 #EBC7A6; transition: width .4s cubic-bezier(.22,1.3,.36,1); }
 .pzm-buddy svg { display: block; }
@@ -200,14 +200,14 @@ const CSS = `
 .pzm-wiggle { animation: pzm-wiggle .42s ease; }
 
 @container pzm (max-height: 400px) and (min-aspect-ratio: 5/4) {
-  .pzm-wrap { flex-direction: row; }
-  .pzm-top { flex: 0 1 25%; width: auto; margin: 0; flex-direction: column; justify-content: center; }
+  .pzm-wrap { flex-direction: row; padding-top: 8px; }
+  .pzm-top { flex: 0 1 25%; width: auto; margin: 0; flex-direction: column; justify-content: center; padding-top: 52px; }
   .pzm-buddy { width: 58px; }
   .pzm-bubble { flex: 0 1 auto; width: 100%; font-size: 1rem; flex-direction: column; }
   .pzm-bubble::before { display: none; }
   .pzm-chip { width: 100%; max-width: none; flex: 0 0 auto; flex-direction: row; justify-content: center; }
   .pzm-chip-main { font-size: 1.1rem; } .pzm-chip-main svg { width: 24px; height: 24px; }
-  .pzm-tray { flex: 0 0 172px; width: 172px; margin: 0; flex-wrap: wrap; align-content: center; }
+  .pzm-tray { flex: 0 0 172px; width: 172px; margin: 0; flex-wrap: wrap; align-content: center; padding-top: 52px; }
   .pzm-top-btn { flex: 0 0 72px; height: 62px; } .pzm-top-btn svg { width: 36px; height: 36px; }
   .pzm-action { min-width: 0; padding: 8px 14px; } .pzm-meter { flex: 0 0 130px; }
 }
@@ -237,6 +237,8 @@ let instanceCount = 0;
 
 export function mountGame(container, ctx) {
   const { el, randInt, shuffle, clamp, confetti } = ctx.utils;
+  const getStageRect = ctx.utils.getStageRect || ((n) => n.getBoundingClientRect());
+  const toStagePointer = ctx.utils.toStagePointer || ((x, y) => ({ x, y }));
   const { audio, character } = ctx;
   instanceCount += 1;
   const uid = `pzm${instanceCount}`;
@@ -536,8 +538,9 @@ export function mountGame(container, ctx) {
   }
 
   function overPizza(e) {
-    const r = pizza.getBoundingClientRect();
-    return Math.hypot(e.clientX - (r.left + r.width / 2), e.clientY - (r.top + r.height / 2)) <= r.width * 0.52;
+    const r = getStageRect(pizza);
+    const pt = toStagePointer(e.clientX, e.clientY);
+    return Math.hypot(pt.x - (r.left + r.width / 2), pt.y - (r.top + r.height / 2)) <= r.width * 0.52;
   }
 
   function endDrag() {
@@ -556,19 +559,21 @@ export function mountGame(container, ctx) {
       } catch {
         // The pointer may already be gone on very quick taps
       }
-      drag = { btn, id: e.pointerId, x: e.clientX, y: e.clientY, ghost: null };
+      const pt = toStagePointer(e.clientX, e.clientY);
+      drag = { btn, id: e.pointerId, x: pt.x, y: pt.y, ghost: null };
     });
     listen(btn, 'pointermove', (e) => {
       if (!drag || drag.btn !== btn || drag.id !== e.pointerId) return;
+      const pt = toStagePointer(e.clientX, e.clientY);
       if (!drag.ghost) {
-        if (Math.hypot(e.clientX - drag.x, e.clientY - drag.y) < 10) return;
+        if (Math.hypot(pt.x - drag.x, pt.y - drag.y) < 10) return;
         drag.ghost = el('div', { className: 'pzm-ghost' });
         drag.ghost.innerHTML = toppingSvg(topping);
         root.appendChild(drag.ghost);
       }
-      const r = root.getBoundingClientRect();
-      drag.ghost.style.left = `${e.clientX - r.left}px`;
-      drag.ghost.style.top = `${e.clientY - r.top}px`;
+      const r = getStageRect(root);
+      drag.ghost.style.left = `${pt.x - r.left}px`;
+      drag.ghost.style.top = `${pt.y - r.top}px`;
       pizza.classList.toggle('target', overPizza(e));
     });
     listen(btn, 'pointerup', (e) => {
@@ -647,8 +652,8 @@ export function mountGame(container, ctx) {
   }
 
   function popCount(n, spot) {
-    const b = board.getBoundingClientRect();
-    const r = pizza.getBoundingClientRect();
+    const b = getStageRect(board);
+    const r = getStageRect(pizza);
     const tag = el('div', { className: 'pzm-count' }, String(n));
     tag.style.left = `${r.left - b.left + (spot.x / 300) * r.width}px`;
     tag.style.top = `${r.top - b.top + (spot.y / 300) * r.height}px`;
@@ -820,16 +825,18 @@ export function mountGame(container, ctx) {
   let stroke = null;
 
   function toPizza(e) {
-    const r = pizza.getBoundingClientRect();
+    const r = getStageRect(pizza);
+    const pt = toStagePointer(e.clientX, e.clientY);
     const w = Math.max(1, r.width);
     const h = Math.max(1, r.height);
-    return { x: ((e.clientX - r.left) / w) * 300, y: ((e.clientY - r.top) / h) * 300 };
+    return { x: ((pt.x - r.left) / w) * 300, y: ((pt.y - r.top) / h) * 300 };
   }
   function moveTool(e) {
-    const b = board.getBoundingClientRect();
+    const b = getStageRect(board);
+    const pt = toStagePointer(e.clientX, e.clientY);
     tool.classList.remove('idle');
-    tool.style.left = `${clamp(e.clientX - b.left, 0, b.width)}px`;
-    tool.style.top = `${clamp(e.clientY - b.top, 0, b.height)}px`;
+    tool.style.left = `${clamp(pt.x - b.left, 0, b.width)}px`;
+    tool.style.top = `${clamp(pt.y - b.top, 0, b.height)}px`;
   }
 
   listen(board, 'pointerdown', (e) => {
@@ -840,7 +847,8 @@ export function mountGame(container, ctx) {
     } catch {
       // Safe to continue without capture
     }
-    stroke = { id: e.pointerId, step, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, at: toPizza(e), far: 0 };
+    const pt = toStagePointer(e.clientX, e.clientY);
+    stroke = { id: e.pointerId, step, x: pt.x, y: pt.y, lastX: pt.x, lastY: pt.y, at: toPizza(e), far: 0 };
     if (step === 'roll') {
       moveTool(e);
       roll(0.08);
@@ -854,15 +862,16 @@ export function mountGame(container, ctx) {
 
   listen(board, 'pointermove', (e) => {
     if (!stroke || stroke.id !== e.pointerId) return;
-    const dist = Math.hypot(e.clientX - stroke.lastX, e.clientY - stroke.lastY);
-    stroke.lastX = e.clientX;
-    stroke.lastY = e.clientY;
-    stroke.far = Math.max(stroke.far, Math.hypot(e.clientX - stroke.x, e.clientY - stroke.y));
+    const pt = toStagePointer(e.clientX, e.clientY);
+    const dist = Math.hypot(pt.x - stroke.lastX, pt.y - stroke.lastY);
+    stroke.lastX = pt.x;
+    stroke.lastY = pt.y;
+    stroke.far = Math.max(stroke.far, Math.hypot(pt.x - stroke.x, pt.y - stroke.y));
     // A stroke belongs to the step it began in, so one long swipe cannot skip ahead.
     if (busy || stroke.step !== step) return;
     if (step === 'roll') {
       moveTool(e);
-      roll((dist / Math.max(1, board.getBoundingClientRect().height)) * 0.4);
+      roll((dist / Math.max(1, getStageRect(board).height)) * 0.4);
     } else if (SPREADS[step]) {
       moveTool(e);
       const to = toPizza(e);
@@ -876,8 +885,8 @@ export function mountGame(container, ctx) {
       }
       stroke.at = to;
     } else if (step === 'bake') {
-      pizza.style.setProperty('--dx', `${e.clientX - stroke.x}px`);
-      pizza.style.setProperty('--dy', `${e.clientY - stroke.y}px`);
+      pizza.style.setProperty('--dx', `${pt.x - stroke.x}px`);
+      pizza.style.setProperty('--dy', `${pt.y - stroke.y}px`);
     }
   });
 
@@ -886,8 +895,9 @@ export function mountGame(container, ctx) {
     const s = stroke;
     stroke = null;
     pizza.classList.remove('dragging');
-    const dx = e.clientX - s.x;
-    const dy = e.clientY - s.y;
+    const pt = toStagePointer(e.clientX, e.clientY);
+    const dx = pt.x - s.x;
+    const dy = pt.y - s.y;
     if (s.step === 'bake') {
       pizza.style.removeProperty('--dx');
       pizza.style.removeProperty('--dy');

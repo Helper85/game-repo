@@ -1,17 +1,47 @@
-import { el } from '../core/utils.js';
+import { el, getOverlayRoot } from '../core/utils.js';
 
 export function openParentGateModal({ store, audio, onReset }) {
   let unlocked = false;
   let confirmReset = false;
+  let awaitUnlockRelease = false;
+  let unlockClickGuardUntil = 0;
+
+  const modalAbort = new AbortController();
+  const { signal } = modalAbort;
 
   const backdrop = el('div', {
     className: 'modal-backdrop',
     onClick: (e) => {
-      if (e.target === backdrop) backdrop.remove();
+      if (e.target === backdrop) closeModal();
     },
   });
 
+  function closeModal() {
+    modalAbort.abort();
+    backdrop.remove();
+  }
+
   const card = el('div', { className: 'modal-card wide' });
+  card.addEventListener(
+    'click',
+    (e) => {
+      if (awaitUnlockRelease || performance.now() < unlockClickGuardUntil) {
+        e.preventDefault();
+        e.stopPropagation();
+      }
+    },
+    { capture: true, signal }
+  );
+  if (typeof window !== 'undefined') {
+    const onRelease = () => {
+      if (awaitUnlockRelease) {
+        awaitUnlockRelease = false;
+        unlockClickGuardUntil = performance.now() + 280;
+      }
+    };
+    window.addEventListener('pointerup', onRelease, { signal });
+    window.addEventListener('pointercancel', onRelease, { signal });
+  }
   backdrop.appendChild(card);
 
   function renderGate() {
@@ -48,6 +78,8 @@ export function openParentGateModal({ store, audio, onReset }) {
       const pct = Math.min(100, (elapsed / 1500) * 100);
       fill.style.width = `${pct}%`;
       if (pct >= 100) {
+        awaitUnlockRelease = true;
+        unlockClickGuardUntil = performance.now() + 450;
         cancelHold();
         unlocked = true;
         audio.play('success');
@@ -94,7 +126,7 @@ export function openParentGateModal({ store, audio, onReset }) {
           'button',
           {
             className: 'kid-btn white',
-            onClick: () => backdrop.remove(),
+            onClick: () => closeModal(),
           },
           'Back to Kids Zone'
         )
@@ -116,7 +148,7 @@ export function openParentGateModal({ store, audio, onReset }) {
         'button',
         {
           className: 'icon-btn',
-          onClick: () => backdrop.remove(),
+          onClick: () => closeModal(),
         },
         '✕'
       )
@@ -198,7 +230,7 @@ export function openParentGateModal({ store, audio, onReset }) {
                 className: 'kid-btn coral',
                 onClick: () => {
                   store.resetAll();
-                  backdrop.remove();
+                  closeModal();
                   if (onReset) onReset();
                 },
               },
@@ -238,5 +270,5 @@ export function openParentGateModal({ store, audio, onReset }) {
     renderGate();
   }
 
-  document.body.appendChild(backdrop);
+  (getOverlayRoot() || document.body).appendChild(backdrop);
 }

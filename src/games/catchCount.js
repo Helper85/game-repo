@@ -44,6 +44,8 @@ const TAU = Math.PI * 2;
 
 export function mountGame(container, ctx) {
   const { el, clamp, drawBuddyCanvas, randInt } = ctx.utils;
+  const getStageRect = ctx.utils.getStageRect || ((n) => n.getBoundingClientRect());
+  const toStagePointer = ctx.utils.toStagePointer || ((x, y) => ({ x, y }));
   const canvas = el('canvas', {
     'aria-label': 'Drag to move your basket or use the left and right arrow keys.',
     style: { position: 'absolute', inset: 0, width: '100%', height: '100%', touchAction: 'none' },
@@ -61,7 +63,7 @@ export function mountGame(container, ctx) {
   let position = 0.5, heldKey = 0, repeatAt = 0, wobble = 0, bounce = 0;
 
   function resize() {
-    const bounds = canvas.getBoundingClientRect();
+    const bounds = getStageRect(canvas);
     dpr = window.devicePixelRatio || 1;
     const width = Math.max(1, bounds.width);
     const height = Math.max(1, bounds.height);
@@ -100,8 +102,9 @@ export function mountGame(container, ctx) {
 
   function drag(e) {
     if (e.pointerId !== dragId) return;
-    const bounds = canvas.getBoundingClientRect();
-    const x = (e.clientX - bounds.left) * w / bounds.width;
+    const bounds = getStageRect(canvas);
+    const pt = toStagePointer(e.clientX, e.clientY);
+    const x = (pt.x - bounds.left) * w / bounds.width;
     position = clamp((x - 60) / (w - 120), 0, 1);
   }
 

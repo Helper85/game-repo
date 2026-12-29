@@ -74,19 +74,29 @@ const STYLES = `
   width: 100%;
   height: 100%;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
   background: linear-gradient(180deg, #E8FBF5 0%, #F4FBFF 62%, #FFFDF5 100%);
-  padding: 10px 12px 12px;
-  gap: 8px;
   position: relative;
   overflow: hidden;
+  container-type: size;
+  container-name: bs;
+}
+
+.bs-layout {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+  gap: 8px;
 }
 
 .bs-top-panel {
   display: flex;
   flex-direction: column;
   gap: 6px;
+  width: auto;
+  margin: 0 202px 0 56px;
   padding: 8px 12px;
   border-radius: 18px;
   background: rgba(255, 255, 255, 0.94);
@@ -405,8 +415,8 @@ const STYLES = `
   50% { transform: scale(1.04); }
 }
 
-@media (max-height: 540px) and (min-width: 480px) {
-  .bs-root {
+@container bs (max-height: 540px) and (min-width: 480px) {
+  .bs-layout {
     display: grid;
     grid-template-columns: minmax(185px, 32%) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
@@ -418,6 +428,7 @@ const STYLES = `
     grid-column: 1;
     grid-row: 1;
     padding: 8px;
+    margin: 54px 0 0 0;
   }
   .bs-steps-row {
     grid-template-columns: 1fr;
@@ -613,6 +624,8 @@ function renderSparkleSvg() {
 
 export function mountGame(container, ctx) {
   const { el, randInt, clamp, confetti } = ctx.utils;
+  const getStageRect = ctx.utils.getStageRect || ((n) => n.getBoundingClientRect());
+  const toStagePointer = ctx.utils.toStagePointer || ((x, y) => ({ x, y }));
   const timers = new Set();
   const intervals = new Set();
   const cleanups = [];
@@ -659,8 +672,9 @@ export function mountGame(container, ctx) {
 
   const stageAreaEl = el('div', { className: 'bs-stage-area' });
   const dockEl = el('div', { className: 'bs-dock' });
+  const layoutEl = el('div', { className: 'bs-layout' }, topPanel, stageAreaEl, dockEl);
 
-  root.append(styleEl, topPanel, stageAreaEl, dockEl);
+  root.append(styleEl, layoutEl);
   container.innerHTML = '';
   container.appendChild(root);
 
@@ -815,11 +829,12 @@ export function mountGame(container, ctx) {
 
     function applyScrub(clientX, clientY, isTap) {
       if (stepDone || unmounted) return;
-      const rect = sceneBox.getBoundingClientRect();
+      const rect = getStageRect(sceneBox);
       if (!rect.width || !rect.height) return;
 
-      const xPct = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
-      const yPct = clamp(((clientY - rect.top) / rect.height) * 100, 6, 94);
+      const pt = toStagePointer(clientX, clientY);
+      const xPct = clamp(((pt.x - rect.left) / rect.width) * 100, 4, 96);
+      const yPct = clamp(((pt.y - rect.top) / rect.height) * 100, 6, 94);
 
       brushEl.style.left = `${xPct}%`;
       brushEl.style.top = `${yPct}%`;
@@ -1062,10 +1077,11 @@ export function mountGame(container, ctx) {
       if (stepDone || unmounted) return;
       ctx.audio.unlock();
       advanceRinse(20);
-      const rect = sceneBox.getBoundingClientRect();
+      const rect = getStageRect(sceneBox);
       if (rect.width && rect.height) {
-        const xPct = clamp(((e.clientX - rect.left) / rect.width) * 100, 10, 90);
-        const yPct = clamp(((e.clientY - rect.top) / rect.height) * 100, 10, 90);
+        const pt = toStagePointer(e.clientX, e.clientY);
+        const xPct = clamp(((pt.x - rect.left) / rect.width) * 100, 10, 90);
+        const yPct = clamp(((pt.y - rect.top) / rect.height) * 100, 10, 90);
         spawnSparkle(fxLayer, xPct, yPct);
       }
     }
@@ -1234,11 +1250,12 @@ export function mountGame(container, ctx) {
 
     function scrubHands(clientX, clientY, isTap) {
       if (handPhase !== 'scrub' || unmounted) return;
-      const rect = sceneBox.getBoundingClientRect();
+      const rect = getStageRect(sceneBox);
       if (!rect.width || !rect.height) return;
 
-      const xPct = clamp(((clientX - rect.left) / rect.width) * 100, 4, 96);
-      const yPct = clamp(((clientY - rect.top) / rect.height) * 100, 6, 94);
+      const pt = toStagePointer(clientX, clientY);
+      const xPct = clamp(((pt.x - rect.left) / rect.width) * 100, 4, 96);
+      const yPct = clamp(((pt.y - rect.top) / rect.height) * 100, 6, 94);
 
       spongeCursor.style.display = 'block';
       spongeCursor.style.left = `${xPct}%`;

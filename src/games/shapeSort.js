@@ -152,7 +152,7 @@ const CSS = `
   touch-action: none; user-select: none; -webkit-user-select: none; font-family: var(--font-display); color: var(--ink);
   background: radial-gradient(circle at 14px 14px, rgba(132,94,247,.1) 3px, transparent 3.5px) 0 0 / 34px 34px, linear-gradient(180deg, #F8F5FF, #EAF6FF); }
 .shs-wrap { position: absolute; inset: 0; display: flex; flex-direction: column; gap: 8px; padding: 8px; }
-.shs-coach { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; width: 100%; max-width: 520px; margin: 0 auto; }
+.shs-coach { flex: 0 0 auto; display: flex; align-items: center; gap: 12px; width: auto; max-width: 580px; margin: 0 202px 0 56px; }
 .shs-buddy { flex: 0 0 60px; width: 60px; height: 60px; border-radius: 50%; border: 4px solid #fff; overflow: hidden; box-shadow: 0 4px 0 #D0BFFF; }
 .shs-buddy svg { display: block; }
 .shs-bubble { position: relative; flex: 1 1 auto; min-width: 0; min-height: 52px; display: grid; place-items: center; padding: 6px 12px; border-radius: 18px; background: #fff; box-shadow: 0 4px 0 #D0BFFF;
@@ -228,6 +228,8 @@ const CSS = `
 
 export function mountGame(container, ctx) {
   const { el, pick, shuffle, confetti } = ctx.utils;
+  const getStageRect = ctx.utils.getStageRect || ((n) => n.getBoundingClientRect());
+  const toStagePointer = ctx.utils.toStagePointer || ((x, y) => ({ x, y }));
   const { audio, character } = ctx;
 
   const timers = new Set();
@@ -518,28 +520,31 @@ export function mountGame(container, ctx) {
       } catch {
         // The pointer may already be gone on very quick taps
       }
-      drag = { item, id: e.pointerId, x: e.clientX, y: e.clientY, moved: false, rects: [] };
+      const pt = toStagePointer(e.clientX, e.clientY);
+      drag = { item, id: e.pointerId, x: pt.x, y: pt.y, moved: false, rects: [] };
     });
     listen(node, 'pointermove', (e) => {
       if (!mine(e)) return;
-      const dx = e.clientX - drag.x;
-      const dy = e.clientY - drag.y;
+      const pt = toStagePointer(e.clientX, e.clientY);
+      const dx = pt.x - drag.x;
+      const dy = pt.y - drag.y;
       if (!drag.moved) {
         if (Math.hypot(dx, dy) < 9) return;
         drag.moved = true;
-        drag.rects = targets.map((target) => ({ target, rect: target.node.getBoundingClientRect() }));
+        drag.rects = targets.map((target) => ({ target, rect: getStageRect(target.node) }));
         select(null);
         node.classList.add('dragging');
         audio.play('flip');
       }
       node.style.setProperty('--dx', `${dx}px`);
       node.style.setProperty('--dy', `${dy}px`);
-      markNear(findTarget(item, e.clientX, e.clientY), item);
+      markNear(findTarget(item, pt.x, pt.y), item);
     });
     listen(node, 'pointerup', (e) => {
       if (!mine(e)) return;
+      const pt = toStagePointer(e.clientX, e.clientY);
       const { moved } = drag;
-      const target = moved ? findTarget(item, e.clientX, e.clientY) : null;
+      const target = moved ? findTarget(item, pt.x, pt.y) : null;
       endDrag();
       armHint();
       if (!moved) tapItem(item);

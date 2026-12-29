@@ -309,11 +309,11 @@ const STYLES = `
 
 @container dv (min-aspect-ratio: 11/10) {
   .dv-layout {
-    padding: 8px;
+    padding: 8px 10px 8px 12px;
     gap: 6px 8px;
     grid-template: "helper tray board" minmax(0, 1fr) "dock tray board" auto / clamp(146px, 23cqw, 236px) auto minmax(0, 1fr);
   }
-  .dv-helper { flex-direction: column-reverse; justify-content: flex-start; gap: 8px; min-height: 0; }
+  .dv-helper { flex-direction: column-reverse; justify-content: flex-start; gap: 8px; min-height: 0; padding-top: 48px; }
   .dv-doctor { height: clamp(82px, 38cqh, 270px); }
   .dv-bubble { flex: 0 0 auto; width: 100%; font-size: clamp(.86rem, 2.3cqw, 1.3rem); padding: 5px 8px 7px; }
   .dv-bubble::before { left: 50%; top: auto; bottom: -9px; margin: 0 0 0 -7px; transform: rotate(-45deg); }
@@ -700,6 +700,8 @@ let mountCount = 0;
 
 export function mountGame(container, ctx) {
   const { el, clamp, shuffle, confetti } = ctx.utils;
+  const getStageRect = ctx.utils.getStageRect || ((n) => n.getBoundingClientRect());
+  const toStagePointer = ctx.utils.toStagePointer || ((x, y) => ({ x, y }));
   const { audio } = ctx;
   mountCount += 1;
   const uid = `dv${mountCount}`;
@@ -755,7 +757,7 @@ export function mountGame(container, ctx) {
 
   // Screen rect + scale of a 400x300 stage fitted with "xMidYMid meet".
   function stageMetrics(svg) {
-    const rect = svg.getBoundingClientRect();
+    const rect = getStageRect(svg);
     const scale = Math.min(rect.width / VIEW_W, rect.height / VIEW_H) || 1;
     return {
       scale,
@@ -768,7 +770,8 @@ export function mountGame(container, ctx) {
 
   function toStage(svg, clientX, clientY) {
     const m = stageMetrics(svg);
-    return { x: (clientX - m.left) / m.scale, y: (clientY - m.top) / m.scale, scale: m.scale };
+    const pt = toStagePointer(clientX, clientY);
+    return { x: (pt.x - m.left) / m.scale, y: (pt.y - m.top) / m.scale, scale: m.scale };
   }
 
   // Never let a target shrink below a comfortable finger size.
@@ -1614,8 +1617,9 @@ export function mountGame(container, ctx) {
     let count = 0;
 
     function rootPoint(clientX, clientY) {
-      const rect = root.getBoundingClientRect();
-      return { x: clientX - rect.left, y: clientY - rect.top };
+      const rect = getStageRect(root);
+      const pt = toStagePointer(clientX, clientY);
+      return { x: pt.x - rect.left, y: pt.y - rect.top };
     }
 
     function slotClient(piece) {
@@ -1637,11 +1641,12 @@ export function mountGame(container, ctx) {
       return ghost;
     }
 
-    function flyGhost(ghost, to, ms, done) {
+    function flyGhost(ghost, toStagePt, ms, done) {
       ghost.style.transition = `transform ${ms}ms cubic-bezier(.3, .1, .3, 1.15)`;
       // Force the starting position to be committed before transitioning.
       void ghost.offsetWidth;
-      moveGhost(ghost, to.x, to.y);
+      const rect = getStageRect(root);
+      ghost.style.transform = `translate(${toStagePt.x - rect.left}px, ${toStagePt.y - rect.top}px)`;
       later(() => {
         ghost.remove();
         done();
@@ -1675,21 +1680,23 @@ export function mountGame(container, ctx) {
 
     function autoPlace(piece) {
       if (!piece || piece.state !== 'tray') return;
-      const rect = piece.btn.getBoundingClientRect();
+      const rect = getStageRect(piece.btn);
       const ghost = makeGhost(piece);
-      moveGhost(ghost, rect.left + rect.width / 2, rect.top + rect.height / 2);
+      const rRoot = getStageRect(root);
+      ghost.style.transform = `translate(${rect.left + rect.width / 2 - rRoot.left}px, ${rect.top + rect.height / 2 - rRoot.top}px)`;
       sound('pop');
       snap(piece, ghost);
     }
 
-    // Closest open slot to a screen point, within a forgiving finger radius.
+    // Closest open slot to a stage point, within a forgiving finger radius.
     function slotUnder(clientX, clientY) {
+      const pt = toStagePointer(clientX, clientY);
       const radius = Math.max(36, stageMetrics(scene).scale * 48);
       return pieces
         .filter((p) => p.state !== 'placed' && p.state !== 'flying')
         .map((piece) => {
           const c = slotClient(piece);
-          return { piece, d: Math.hypot(c.x - clientX, c.y - clientY) };
+          return { piece, d: Math.hypot(c.x - pt.x, c.y - pt.y) };
         })
         .filter((entry) => entry.d <= radius)
         .sort((a, b) => a.d - b.d)[0]?.piece;
@@ -1714,7 +1721,7 @@ export function mountGame(container, ctx) {
         audio.speak(`Find the ${piece.name.toLowerCase()}!`);
       }
       piece.state = 'returning';
-      const rect = piece.btn.getBoundingClientRect();
+      const rect = getStageRect(piece.btn);
       flyGhost(ghost, { x: rect.left + rect.width / 2, y: rect.top + rect.height / 2 }, 260, () => {
         piece.state = 'tray';
         piece.btn.classList.remove('held');

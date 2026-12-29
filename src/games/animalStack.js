@@ -1,4 +1,4 @@
-const iconSvg = `<svg viewBox="0 0 180 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#62D5FF"/><stop offset="1" stop-color="#C9F4FF"/></linearGradient><linearGradient id="hay" x2="0" y2="1"><stop stop-color="#FFD65A"/><stop offset="1" stop-color="#F39B24"/></linearGradient></defs><rect width="180" height="120" rx="15" fill="url(#sky)"/><circle cx="150" cy="23" r="12" fill="#FFE66D"/><path d="M0 72Q38 49 75 72T180 67V120H0Z" fill="#79D85D"/><path d="M0 91Q52 70 96 95T180 88V120H0Z" fill="#42BB5C"/><path d="M42 104h96l-10-19H51z" fill="url(#hay)"/><path d="M49 96h84M54 102h72M61 89l6 15m23-15 6 15m20-15 4 15" stroke="#DB861A" stroke-width="2" opacity=".7"/><g stroke="#75452A" stroke-width="2" stroke-linejoin="round"><path d="M61 84v-8h58v8" fill="#B8753F"/><path d="M68 74V48l28-19 29 19v26" fill="#F7B64B"/><path d="M76 73V51l20-14 21 14v22" fill="#FFF0CF"/><path d="M79 73V55h34v18" fill="#7A4930"/></g><g stroke="#7B4D55" stroke-width="1.5"><path d="M72 63q-8-10-8 1t8 3" fill="#FFA4BC"/><path d="M72 59q-7-10-8 1t8 3" fill="#FFD8E2"/><ellipse cx="72" cy="70" rx="12" ry="10" fill="#FF9FBA"/><ellipse cx="67" cy="68" rx="1.5" ry="2" fill="#342B45"/><ellipse cx="76" cy="68" rx="1.5" ry="2" fill="#342B45"/><path d="M70 73q2 2 4 0" fill="none"/><ellipse cx="96" cy="55" rx="15" ry="12" fill="#FFF"/><path d="M84 51q4-9 8-1t8-4q8 0 9 8l-6 4q-4-8-9 0l-10-2z" fill="#3E3541"/><path d="M90 54v-4l4-3 4 3v4" fill="#F7C55A"/><circle cx="92" cy="56" r="1.4" fill="#342B45"/><circle cx="101" cy="56" r="1.4" fill="#342B45"/><ellipse cx="116" cy="70" rx="11" ry="9" fill="#FFF2C0"/><circle cx="108" cy="62" r="6" fill="#FFF2C0"/><path d="M105 59q-6-10-1-8 6 1 4 8" fill="#FFF2C0"/><circle cx="107" cy="62" r="1" fill="#342B45"/><path d="M112 63l7 2-7 3z" fill="#FF9844"/></g><g fill="#fff" opacity=".9"><ellipse cx="28" cy="29" rx="13" ry="5"/><circle cx="20" cy="27" r="5"/><circle cx="31" cy="25" r="6"/></g><path d="M14 108v-13m13 13V97m129 11V95m12 13V99" stroke="#FFF4C7" stroke-width="3"/></svg>`;
+const iconSvg = `<svg viewBox="0 0 180 120" width="100%" height="100%" xmlns="http://www.w3.org/2000/svg"><defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#4FE6FB"/><stop offset="1" stop-color="#B9F9FF"/></linearGradient><linearGradient id="hay" x2="0" y2="1"><stop stop-color="#FFD85A"/><stop offset="1" stop-color="#F2B830"/></linearGradient></defs><rect width="180" height="120" rx="15" fill="url(#sky)"/><rect x="16" y="24" width="22" height="22" rx="4" fill="#FBE06E" stroke="#E5B031" stroke-width="1.5"/><rect x="142" y="18" width="24" height="24" rx="4" fill="#FBE06E" stroke="#E5B031" stroke-width="1.5"/><path d="M18 86v-15m12 15V71m12 15V71m96 15V71m12 15V71m12 15V71" stroke="#7A4528" stroke-width="4" stroke-linecap="round"/><path d="M12 76h36M12 82h36M132 76h36M132 82h36" stroke="#9D5D38" stroke-width="3"/><rect x="0" y="84" width="180" height="36" fill="url(#hay)"/><path d="M12 94h28M56 105h44M116 93h36M26 112h30M130 110h34" stroke="#E29A1E" stroke-width="2.5" stroke-linecap="round"/><g stroke="#7B4D55" stroke-width="1.5"><path d="M68 57q-8-10-8 1t8 3" fill="#FFA4BC"/><path d="M68 53q-7-10-8 1t8 3" fill="#FFD8E2"/><ellipse cx="68" cy="64" rx="12" ry="10" fill="#FF9FBA"/><ellipse cx="63" cy="62" rx="1.5" ry="2" fill="#342B45"/><ellipse cx="72" cy="62" rx="1.5" ry="2" fill="#342B45"/><ellipse cx="94" cy="49" rx="15" ry="12" fill="#FFF"/><path d="M82 45q4-9 8-1t8-4q8 0 9 8l-6 4q-4-8-9 0l-10-2z" fill="#3E3541"/><ellipse cx="116" cy="64" rx="11" ry="9" fill="#FFF2C0"/><circle cx="108" cy="56" r="6" fill="#FFF2C0"/><path d="M112 57l7 2-7 3z" fill="#FF9844"/></g></svg>`;
 
 export const GAME_META = {
   id: 'animal-stack',
@@ -24,15 +24,40 @@ const GOAL = 5;
 const clamp = (v, lo, hi) => Math.max(lo, Math.min(hi, v));
 
 function roundedRect(c, x, y, w, h, r) {
-  const radius = Math.min(r, w / 2, h / 2);
+  const cw = Math.max(0, w);
+  const ch = Math.max(0, h);
+  if (cw <= 0 || ch <= 0) return;
+  const radius = Math.max(0, Math.min(r, cw / 2, ch / 2));
   c.beginPath();
-  if (typeof c.roundRect === 'function') c.roundRect(x, y, w, h, radius);
+  if (typeof c.roundRect === 'function') c.roundRect(x, y, cw, ch, radius);
   else {
-    c.moveTo(x + radius, y); c.arcTo(x + w, y, x + w, y + h, radius);
-    c.arcTo(x + w, y + h, x, y + h, radius); c.arcTo(x, y + h, x, y, radius);
-    c.arcTo(x, y, x + w, y, radius);
+    c.moveTo(x + radius, y); c.arcTo(x + cw, y, x + cw, y + ch, radius);
+    c.arcTo(x + cw, y + ch, x, y + ch, radius); c.arcTo(x, y + ch, x, y, radius);
+    c.arcTo(x, y, x + cw, y, radius);
   }
   c.closePath();
+}
+
+function drawHayBlock(c, x, y, s, rot = 0) {
+  c.save();
+  c.translate(x, y);
+  c.rotate(rot);
+  c.fillStyle = '#E5AC2A';
+  roundedRect(c, -s / 2, -s / 2, s, s, 8);
+  c.fill();
+  c.fillStyle = '#FBE26F';
+  roundedRect(c, -s / 2 + 2, -s / 2 + 2, s - 4, s - 5, 6);
+  c.fill();
+  c.strokeStyle = '#D9931A';
+  c.lineWidth = 2;
+  c.lineCap = 'round';
+  for (let i = -1; i <= 1; i += 1) {
+    c.beginPath();
+    c.moveTo(-s * 0.25 + i * 5, i * 8);
+    c.lineTo(s * 0.25 + i * 4, i * 8 + 4);
+    c.stroke();
+  }
+  c.restore();
 }
 
 function drawAnimal(c, animal, x, y, w, h, tilt = 0, squash = 1, blink = false) {
@@ -42,17 +67,16 @@ function drawAnimal(c, animal, x, y, w, h, tilt = 0, squash = 1, blink = false) 
   c.scale(1 / squash, squash);
   const sx = -w / 2;
   const top = -h;
-  const cx = 0;
   c.lineJoin = 'round';
   c.lineCap = 'round';
 
   if (animal.kind === 'rabbit') {
     c.fillStyle = animal.ear;
-    roundedRect(c, -w * .32, top - h * .43, w * .2, h * .48, 10); c.fill();
-    roundedRect(c, w * .08, top - h * .5, w * .2, h * .55, 10); c.fill();
+    roundedRect(c, -w * .32, top - h * .43, w * .2, h * .78, 10); c.fill();
+    roundedRect(c, w * .08, top - h * .5, w * .2, h * .85, 10); c.fill();
     c.fillStyle = '#FFD5DF';
-    roundedRect(c, -w * .27, top - h * .39, w * .1, h * .36, 6); c.fill();
-    roundedRect(c, w * .13, top - h * .45, w * .1, h * .42, 6); c.fill();
+    roundedRect(c, -w * .27, top - h * .39, w * .1, h * .64, 6); c.fill();
+    roundedRect(c, w * .13, top - h * .45, w * .1, h * .71, 6); c.fill();
   }
   if (animal.kind === 'horse') {
     c.fillStyle = animal.mane;
@@ -111,121 +135,135 @@ function drawAnimal(c, animal, x, y, w, h, tilt = 0, squash = 1, blink = false) 
 }
 
 export function mountGame(container, ctx) {
+  const { getStageRect, toStagePointer } = ctx.utils;
   const canvas = document.createElement('canvas');
   const root = document.createElement('div');
-  root.style.cssText = 'position:relative;flex:1;min-height:0;width:100%;overflow:hidden;border-radius:inherit;touch-action:none;background:#8de4ff;';
+  root.style.cssText = 'position:relative;flex:1;min-height:0;width:100%;overflow:hidden;touch-action:none;background:#4EE5FA;';
   canvas.style.cssText = 'display:block;width:100%;height:100%;touch-action:none;';
   canvas.setAttribute('aria-label', 'Animal Stack game. Drag to move, then drop the animal.');
   root.appendChild(canvas);
 
+  // Big glossy circular arcade buttons sitting ON TOP of the golden haystack (matching video 01:00)
   const controls = document.createElement('div');
-  controls.style.cssText = 'position:absolute;left:0;right:0;bottom:max(8px, env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:clamp(8px,3vw,18px);padding:0 10px;pointer-events:none;';
-  const button = (label, color, shadow, action, aria) => {
+  controls.style.cssText = 'position:absolute;left:0;right:0;bottom:max(10px, env(safe-area-inset-bottom));display:flex;justify-content:center;align-items:center;gap:clamp(14px,4vw,26px);padding:0 16px;pointer-events:none;';
+  const circleBtn = (label, size, bg, shade, action, aria) => {
     const b = document.createElement('button');
-    b.type = 'button'; b.textContent = label; b.setAttribute('aria-label', aria);
-    b.style.cssText = `pointer-events:auto;min-width:52px;min-height:50px;padding:0 13px;border:0;border-radius:17px;background:${color};box-shadow:0 5px 0 ${shadow},0 7px 14px #24476635;color:#fff;font:900 18px system-ui;touch-action:manipulation;cursor:pointer;`;
+    b.type = 'button';
+    b.textContent = label;
+    b.setAttribute('aria-label', aria);
+    b.style.cssText = `pointer-events:auto;width:${size}px;height:${size}px;min-width:52px;min-height:52px;border-radius:50%;border:4px solid rgba(255,255,255,0.8);background:${bg};box-shadow:0 6px 0 ${shade},0 10px 18px rgba(70,40,0,0.28);color:#fff;font:900 ${Math.round(size * 0.4)}px system-ui;display:grid;place-items:center;touch-action:manipulation;cursor:pointer;`;
     b.addEventListener('pointerdown', (e) => e.stopPropagation());
     b.addEventListener('click', action);
-    controls.appendChild(b); return b;
+    controls.appendChild(b);
+    return b;
   };
-  const leftBtn = button('◀', '#4C9FFF', '#2673D2', () => move(-1), 'Move left');
-  const dropBtn = button('▼ DROP', '#25C979', '#12864F', drop, 'Drop animal');
-  dropBtn.style.minWidth = '118px'; dropBtn.style.fontSize = '17px';
-  const rightBtn = button('▶', '#4C9FFF', '#2673D2', () => move(1), 'Move right');
-  const sideArrows = document.createElement('div');
-  sideArrows.style.cssText = 'display:contents;';
-  controls.insertBefore(sideArrows, dropBtn);
-  sideArrows.append(leftBtn, rightBtn);
-  root.appendChild(controls); container.appendChild(root);
+  circleBtn('◀', 58, 'linear-gradient(180deg, #FF7EC3, #F04299)', '#B6226D', () => move(-1), 'Move left');
+  circleBtn('▼', 72, 'linear-gradient(180deg, #3BE382, #18B458)', '#0E7B3B', drop, 'Drop animal');
+  circleBtn('▶', 58, 'linear-gradient(180deg, #FFE066, #F5A623)', '#BA7200', () => move(1), 'Move right');
+
+  root.appendChild(controls);
+  container.appendChild(root);
+
   const c = canvas.getContext('2d');
   let width = 1, height = 1, dpr = 1, raf = 0, frame = 0, camera = 0, targetCamera = 0;
-  let score = 0, activeIndex = 0, active = null, falling = false, settled = [], particles = [], fireworks = [], done = false, disposed = false;
+  let score = 0, activeIndex = 0, active = null, falling = false, settled = [], particles = [], done = false, disposed = false;
   let pointerDown = false, lastSpeak = '', lastTime = 0, spawnTimer = 0;
   let prevWidth = 0, prevFloor = 0;
   const listeners = [];
   const on = (target, name, fn, opts) => { target.addEventListener(name, fn, opts); listeners.push(() => target.removeEventListener(name, fn, opts)); };
-  const rect = () => canvas.getBoundingClientRect();
-  const isCompactLandscape = () => height < 310 && width > height * 1.45;
-  const animalSize = (a) => ({ w: a.kind === 'lion' ? 82 : 76, h: a.kind === 'rabbit' ? 66 : a.kind === 'horse' ? 58 : 52 });
-  const worldFloor = () => (isCompactLandscape() ? height - 46 : height - 92);
+  const rect = () => getStageRect(canvas);
+  const animalSize = (a) => ({ w: a.kind === 'lion' ? 76 : 70, h: a.kind === 'rabbit' ? 60 : a.kind === 'horse' ? 54 : 48 });
+  const visualTopOffset = (a, sz) => (a.kind === 'rabbit' ? sz.h * 1.5 : a.kind === 'horse' ? sz.h * 1.24 : a.kind === 'lion' ? sz.h * 1.08 : sz.h);
+  const worldFloor = () => Math.max(120, height * 0.72);
+  const hudSafeBottom = () => 52;
+
   const spawn = () => {
     if (done || disposed) return;
     activeIndex = score % ANIMALS.length;
     const animal = ANIMALS[activeIndex], size = animalSize(animal);
-    const topWorld = settled.length ? settled[settled.length - 1].y - settled[settled.length - 1].h : worldFloor();
-    const hoverY = Math.min(topWorld - 68, 84 - camera);
-    active = { animal, x: width / 2, y: hoverY, vy: 0, w: size.w, h: size.h, tilt: 0, bounce: 0 };
+    const floor = worldFloor();
+    const stackScreenTop = settled.length ? settled[settled.length - 1].y - settled[settled.length - 1].h + camera : floor;
+    const minScreenY = hudSafeBottom() + visualTopOffset(animal, size);
+    const maxScreenY = Math.max(minScreenY, stackScreenTop - 36);
+    const hoverScreenY = clamp(maxScreenY - 10, minScreenY, maxScreenY);
+    active = { animal, x: width / 2, y: hoverScreenY - camera, vy: 0, w: size.w, h: size.h, tilt: 0, bounce: 0 };
     falling = false;
     ctx.setHud({ title: 'Animal Stack', hintText: `Stack ${GOAL}!`, progressCurrent: score, progressTotal: GOAL, speakText: `${animal.name}! Stack ${GOAL} animals!` });
     if (lastSpeak !== `${score}:${animal.name}`) {
-      lastSpeak = `${score}:${animal.name}`; ctx.audio.speak(`${animal.name}!`); ctx.learnWord(animal.name.toLowerCase());
+      lastSpeak = `${score}:${animal.name}`;
+      ctx.audio.speak(`${animal.name}!`);
+      ctx.learnWord(animal.name.toLowerCase());
     }
   };
+
   const makePuff = (x, y, color = '#FFF2B2', n = 12) => {
     for (let i = 0; i < n; i++) particles.push({ x, y, vx: (Math.random() - .5) * 170, vy: -35 - Math.random() * 130, life: .5 + Math.random() * .35, max: .85, r: 2 + Math.random() * 4, color, star: i % 3 === 0 });
   };
-  function move(dir) { if (active && !falling && !done) { active.x = clamp(active.x + dir * width * .095, active.w / 2 + 6, width - active.w / 2 - 6); ctx.audio.play('pop'); } }
-  function drop() { if (active && !falling && !done) { falling = true; active.vy = 80; ctx.audio.play('jump'); } }
-  function onPointerDown(e) {
-    if (e.target.closest && e.target.closest('button')) return;
-    pointerDown = true; try { canvas.setPointerCapture(e.pointerId); } catch {}
-    placeFromPointer(e);
-  }
+
+  function move(dir) { if (active && !falling && !done) { active.x = clamp(active.x + dir * width * .09, active.w / 2 + 12, width - active.w / 2 - 12); ctx.audio.play('pop'); } }
+  function drop() { if (active && !falling && !done) { falling = true; active.vy = 85; ctx.audio.play('jump'); } }
+
   function placeFromPointer(e) {
     if (!active || falling || done) return;
-    const r = rect(); active.x = clamp(e.clientX - r.left, active.w / 2 + 6, width - active.w / 2 - 6);
+    const r = rect();
+    const pt = toStagePointer(e.clientX, e.clientY);
+    active.x = clamp(pt.x - r.left, active.w / 2 + 12, width - active.w / 2 - 12);
   }
-  on(canvas, 'pointerdown', onPointerDown);
+
+  on(canvas, 'pointerdown', (e) => {
+    if (e.target.closest && e.target.closest('button')) return;
+    pointerDown = true;
+    try { canvas.setPointerCapture(e.pointerId); } catch {}
+    placeFromPointer(e);
+  });
   on(canvas, 'pointermove', (e) => { if (pointerDown) placeFromPointer(e); });
   on(canvas, 'pointerup', () => { pointerDown = false; });
   on(canvas, 'pointercancel', () => { pointerDown = false; });
   on(window, 'pointerup', () => { pointerDown = false; });
   on(window, 'pointercancel', () => { pointerDown = false; });
-  on(canvas, 'click', (e) => { if (e.target.closest && e.target.closest('button')) return; });
   on(window, 'keydown', (e) => {
     if (e.key === 'ArrowLeft' || e.key === 'ArrowRight' || e.code === 'Space') {
-      e.preventDefault(); if (e.key === 'ArrowLeft') move(-1); else if (e.key === 'ArrowRight') move(1); else drop();
+      e.preventDefault();
+      if (e.key === 'ArrowLeft') move(-1);
+      else if (e.key === 'ArrowRight') move(1);
+      else drop();
     }
   });
 
   function resize() {
-    const r = rect(); if (!r.width || !r.height) return;
+    const r = rect();
+    if (!r.width || !r.height) return;
     const oldW = prevWidth || r.width;
-    const oldFloor = prevFloor || (r.height - 92);
-    width = r.width; height = r.height; dpr = Math.min(window.devicePixelRatio || 1, 3);
-    canvas.width = Math.round(width * dpr); canvas.height = Math.round(height * dpr);
+    const oldFloor = prevFloor || Math.max(120, r.height * 0.71);
+    width = r.width;
+    height = r.height;
+    dpr = Math.min(window.devicePixelRatio || 1, 3);
+    canvas.width = Math.round(width * dpr);
+    canvas.height = Math.round(height * dpr);
     c.setTransform(dpr, 0, 0, dpr, 0, 0);
-    // Keep controls at bottom-left & bottom-right in short landscape so the central stack stays completely clear
-    if (isCompactLandscape()) {
-      controls.style.justifyContent = 'space-between';
-      controls.style.padding = '0 14px';
-      sideArrows.style.display = 'flex';
-      sideArrows.style.gap = '8px';
-      dropBtn.style.minWidth = '104px';
-    } else {
-      controls.style.justifyContent = 'center';
-      controls.style.padding = '0 10px';
-      sideArrows.style.display = 'contents';
-      dropBtn.style.minWidth = '118px';
-    }
+
     const newFloor = worldFloor();
     if (prevWidth && prevFloor && (oldW !== width || oldFloor !== newFloor)) {
       const dy = newFloor - oldFloor;
       settled.forEach((item) => {
-        const offsetFromCenter = item.x - oldW / 2;
-        item.x = clamp(width / 2 + offsetFromCenter, width * .22, width * .78);
+        const offset = item.x - oldW / 2;
+        item.x = clamp(width / 2 + offset, width * .2, width * .8);
         item.y += dy;
       });
       if (active) {
-        const activeOffset = active.x - oldW / 2;
-        active.x = clamp(width / 2 + activeOffset, active.w / 2 + 6, width - active.w / 2 - 6);
+        const offset = active.x - oldW / 2;
+        active.x = clamp(width / 2 + offset, active.w / 2 + 12, width - active.w / 2 - 12);
         if (falling) active.y += dy;
       }
     }
     prevWidth = width;
     prevFloor = newFloor;
   }
-  const observer = new ResizeObserver(resize); observer.observe(root); resize();
+
+  const observer = new ResizeObserver(resize);
+  observer.observe(root);
+  resize();
+
   function landOrMiss() {
     const animal = active;
     let surfaceY = worldFloor(), support = { x: width / 2, w: width * .62 };
@@ -237,22 +275,31 @@ export function mountGame(container, ctx) {
       }
     }
     const overlap = Math.max(0, Math.min(animal.x + animal.w / 2, support.x + support.w / 2) - Math.max(animal.x - animal.w / 2, support.x - support.w / 2));
-    if (overlap < animal.w * .58) {
-      ctx.audio.play('oops'); ctx.audio.speak('Whoa! Try again!'); makePuff(animal.x, height - 92, '#FFD1D1', 16);
+    if (overlap < animal.w * .55) {
+      ctx.audio.play('oops');
+      ctx.audio.speak('Whoa! Try again!');
+      makePuff(animal.x, worldFloor(), '#FFD1D1', 16);
       active = null;
       clearTimeout(spawnTimer);
-      spawnTimer = setTimeout(() => { if (!done && !disposed) spawn(); }, 620);
+      spawnTimer = setTimeout(() => { if (!done && !disposed) spawn(); }, 600);
       return;
     }
     const overhang = (animal.x - support.x) / Math.max(1, support.w / 2);
-    animal.y = surfaceY - 1; animal.vy = 0; animal.tilt = clamp(overhang * .2, -.18, .18); animal.bounce = 1;
+    animal.y = surfaceY - 1;
+    animal.vy = 0;
+    animal.tilt = clamp(overhang * .2, -.18, .18);
+    animal.bounce = 1;
     settled.push({ x: animal.x, y: animal.y, w: animal.w, h: animal.h, animal: animal.animal, tilt: animal.tilt, bounce: 1 });
-    score += 1; ctx.audio.play(animal.animal.sfx); ctx.audio.play('boing'); makePuff(animal.x, surfaceY, '#FFF2B2', 15);
+    score += 1;
+    ctx.audio.play(animal.animal.sfx);
+    ctx.audio.play('boing');
+    makePuff(animal.x, surfaceY, '#FFF2B2', 15);
     if (score >= GOAL) { finish(); return; }
     active = null;
     clearTimeout(spawnTimer);
-    spawnTimer = setTimeout(() => { if (!done && !disposed) spawn(); }, 400);
+    spawnTimer = setTimeout(() => { if (!done && !disposed) spawn(); }, 380);
   }
+
   function finish() {
     if (done || disposed) return;
     done = true;
@@ -260,66 +307,166 @@ export function mountGame(container, ctx) {
     falling = false;
     clearTimeout(spawnTimer);
     ctx.setHud({ title: 'Animal Stack', hintText: 'Awesome stack!', progressCurrent: GOAL, progressTotal: GOAL });
-    for (let i = 0; i < 6; i++) { const x = width * (.12 + Math.random() * .76), y = 50 + Math.random() * height * .45; makePuff(x, y, ['#FF6B6B', '#FFD43B', '#20C997', '#845EF7'][i % 4], 18); }
+    for (let i = 0; i < 6; i++) {
+      const x = width * (.12 + Math.random() * .76), y = 50 + Math.random() * height * .45;
+      makePuff(x, y, ['#FF6B6B', '#FFD43B', '#20C997', '#845EF7'][i % 4], 18);
+    }
     ctx.completeRound({ stars: 3, score: 500 + score * 100, words: settled.map((item) => item.animal.name.toLowerCase()), summary: 'Five farm friends found their balance!' });
   }
-  function drawCloud(x, y, s) {
-    c.fillStyle = 'rgba(255,255,255,.86)'; c.beginPath(); c.ellipse(x, y, 28 * s, 10 * s, 0, 0, Math.PI * 2); c.ellipse(x - 14 * s, y - 6 * s, 13 * s, 13 * s, 0, 0, Math.PI * 2); c.ellipse(x + 4 * s, y - 10 * s, 17 * s, 16 * s, 0, 0, Math.PI * 2); c.fill();
-  }
+
   function draw() {
-    frame += 1; const dt = Math.min(.04, (performance.now() - (lastTime || performance.now())) / 1000); lastTime = performance.now();
-    const topStackY = settled.length ? settled[settled.length - 1].y - settled[settled.length - 1].h : worldFloor();
-    const desiredTop = isCompactLandscape() ? Math.max(92, height * .46) : Math.min(148, height * .44);
+    frame += 1;
+    const dt = Math.min(.04, (performance.now() - (lastTime || performance.now())) / 1000);
+    lastTime = performance.now();
+
+    const floor = worldFloor();
+    const topStackY = settled.length ? settled[settled.length - 1].y - settled[settled.length - 1].h : floor;
+    const desiredTop = clamp(height * 0.56, 186, 320);
     targetCamera = settled.length ? Math.max(0, desiredTop - topStackY) : 0;
     camera += (targetCamera - camera) * .08;
-    const sky = c.createLinearGradient(0, 0, 0, height); sky.addColorStop(0, '#62D5FF'); sky.addColorStop(.68, '#B9F0FF'); sky.addColorStop(1, '#E8FAFF'); c.fillStyle = sky; c.fillRect(0, 0, width, height);
-    drawCloud((width * .18 + frame * .13) % (width + 90) - 30, height * .19, .78);
-    drawCloud((width * .77 - frame * .08 + width + 90) % (width + 90) - 30, height * .32, .58);
-    c.fillStyle = '#94DE70'; c.beginPath(); c.moveTo(0, height * .56); c.quadraticCurveTo(width * .2, height * .45, width * .43, height * .58); c.quadraticCurveTo(width * .7, height * .46, width, height * .57); c.lineTo(width, height); c.lineTo(0, height); c.fill();
-    c.fillStyle = '#62C85A'; c.beginPath(); c.moveTo(0, height * .7); c.quadraticCurveTo(width * .28, height * .58, width * .56, height * .72); c.quadraticCurveTo(width * .8, height * .6, width, height * .72); c.lineTo(width, height); c.lineTo(0, height); c.fill();
-    // Barn peek and fence
-    c.fillStyle = '#E87850'; roundedRect(c, width * .76, height * .42, width * .19, height * .22, 8); c.fill(); c.fillStyle = '#9D4C39'; c.beginPath(); c.moveTo(width * .72, height * .44); c.lineTo(width * .855, height * .33); c.lineTo(width * .99, height * .44); c.closePath(); c.fill();
-    c.fillStyle = '#F8D998'; for (let i = 0; i < 6; i++) { const fx = (i * width / 5 - frame * .15) % (width + 40); c.fillRect(fx, height * .62, 5, 30); } c.fillRect(0, height * .64, width, 5); c.fillRect(0, height * .69, width, 5);
-    const floor = worldFloor();
+
+    // Bright Lingokids Cyan Sky
+    const sky = c.createLinearGradient(0, 0, 0, height);
+    sky.addColorStop(0, '#4EE6FB');
+    sky.addColorStop(0.7, '#A7F6FF');
+    sky.addColorStop(1, '#E2FCFF');
+    c.fillStyle = sky;
+    c.fillRect(0, 0, width, height);
+
+    // Floating square golden hay blocks in sky (01:00 in video)
+    drawHayBlock(c, width * 0.16, height * 0.31 + Math.sin(frame * 0.03) * 5, 42, 0.04);
+    drawHayBlock(c, width * 0.84, height * 0.25 + Math.cos(frame * 0.025) * 5, 46, -0.05);
+
     const hayY = floor + camera;
-    // Golden hay platform
-    c.fillStyle = '#D98720'; roundedRect(c, width * .19, hayY, width * .62, 31, 15); c.fill();
-    const hay = c.createLinearGradient(0, hayY, 0, hayY + 31); hay.addColorStop(0, '#FFD85C'); hay.addColorStop(1, '#F4A52E'); c.fillStyle = hay; roundedRect(c, width * .19 + 3, hayY + 2, width * .62 - 6, 25, 12); c.fill();
-    c.strokeStyle = 'rgba(193,111,20,.47)'; c.lineWidth = 2; for (let i = 0; i < 7; i++) { const x = width * .23 + i * width * .078; c.beginPath(); c.moveTo(x, hayY + 5); c.lineTo(x + 8, hayY + 24); c.stroke(); }
-    // Stacked critters
+
+    // Brown wooden farm fences along top of haystack
+    c.fillStyle = '#7A4528';
+    for (let side of [-1, 1]) {
+      const startX = side < 0 ? width * 0.08 : width * 0.66;
+      const fw = width * 0.26;
+      c.fillRect(startX, hayY - 22, fw, 6);
+      c.fillRect(startX, hayY - 11, fw, 6);
+      for (let k = 0; k < 4; k += 1) {
+        const px = startX + (k + 0.3) * (fw / 4);
+        roundedRect(c, px, hayY - 30, 11, 34, 4);
+        c.fill();
+      }
+    }
+
+    // Tall Golden Haystack Platform covering bottom foreground
+    const hayH = Math.max(0, height - hayY + 60);
+    if (hayH > 0) {
+      c.fillStyle = '#E5A322';
+      roundedRect(c, -10, hayY - 2, width + 20, hayH, 18);
+      c.fill();
+      const hayGrad = c.createLinearGradient(0, hayY, 0, Math.max(height, hayY + 1));
+      hayGrad.addColorStop(0, '#FBE26F');
+      hayGrad.addColorStop(1, '#F3BC36');
+      c.fillStyle = hayGrad;
+      roundedRect(c, -10, hayY + 2, width + 20, Math.max(0, hayH - 4), 16);
+      c.fill();
+    }
+    c.strokeStyle = 'rgba(205, 134, 18, 0.48)';
+    c.lineWidth = 3;
+    c.lineCap = 'round';
+    for (let row = 0; row < 3; row += 1) {
+      for (let col = 0; col < 9; col += 1) {
+        const hx = ((col + (row % 2) * 0.5) / 9) * width;
+        const hy = hayY + 18 + row * 24;
+        if (hy < height) {
+          c.beginPath();
+          c.moveTo(hx - 10, hy);
+          c.lineTo(hx + 12, hy + ((col + row) % 2 ? 4 : -4));
+          c.stroke();
+        }
+      }
+    }
+
+    // Stacked Animals
     settled.forEach((item, i) => {
-      const screenY = item.y + camera; item.bounce = Math.max(0, item.bounce - dt * 2.8);
+      const screenY = item.y + camera;
+      item.bounce = Math.max(0, item.bounce - dt * 2.8);
       const squash = 1 - Math.sin(item.bounce * Math.PI) * .12;
       drawAnimal(c, item.animal, item.x, screenY, item.w, item.h, item.tilt, squash, frame % (180 + i * 9) < 5);
     });
+
     if (active && !done) {
       if (falling) {
-        active.vy += 1050 * dt; active.y += active.vy * dt;
+        active.vy += 1050 * dt;
+        active.y += active.vy * dt;
         const topStack = settled.length ? settled[settled.length - 1].y - settled[settled.length - 1].h : floor;
         if (active.y >= topStack) { active.y = topStack; landOrMiss(); }
       } else {
-        const topStack = settled.length ? settled[settled.length - 1].y - settled[settled.length - 1].h : floor;
-        active.y = Math.min(topStack - 64, Math.max(58, 86 - camera));
+        const minScreenY = hudSafeBottom() + visualTopOffset(active.animal, active);
+        const stackScreenTop = settled.length ? settled[settled.length - 1].y - settled[settled.length - 1].h + camera : floor;
+        const maxScreenY = Math.max(minScreenY, stackScreenTop - 36);
+        const hoverScreenY = clamp(maxScreenY - 10, minScreenY, maxScreenY);
+        active.y = hoverScreenY - camera;
       }
       if (active) {
-        c.setLineDash([4, 5]); c.strokeStyle = 'rgba(255,255,255,.7)'; c.lineWidth = 2; c.beginPath(); c.moveTo(active.x, active.y + camera + 4); c.lineTo(active.x, hayY - 4); c.stroke(); c.setLineDash([]);
+        c.setLineDash([5, 6]);
+        c.strokeStyle = 'rgba(255,255,255,.78)';
+        c.lineWidth = 2.5;
+        c.beginPath();
+        c.moveTo(active.x, active.y + camera + 4);
+        c.lineTo(active.x, hayY - 4);
+        c.stroke();
+        c.setLineDash([]);
         drawAnimal(c, active.animal, active.x, active.y + camera, active.w, active.h, Math.sin(frame * .06) * .025, 1, frame % 150 < 5);
       }
     }
+
     particles = particles.filter((p) => p.life > 0);
-    particles.forEach((p) => { p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 210 * dt; c.globalAlpha = Math.max(0, p.life / p.max); c.fillStyle = p.color; if (p.star) { c.font = `${p.r * 3}px system-ui`; c.fillText('✦', p.x, p.y); } else { c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill(); } }); c.globalAlpha = 1;
-    // In-canvas score and word pills
-    c.save(); c.shadowColor = '#28618435'; c.shadowBlur = 9; c.shadowOffsetY = 3;
-    c.fillStyle = '#fff'; roundedRect(c, 12, 12, 62, 36, 18); c.fill();
-    c.fillStyle = '#FF6B6B'; roundedRect(c, 82, 12, Math.min(120, width * .38), 36, 18); c.fill(); c.restore();
-    c.fillStyle = '#514261'; c.font = '900 18px system-ui'; c.textAlign = 'center'; c.textBaseline = 'middle'; c.fillText(String(score), 43, 30);
-    c.fillStyle = '#fff'; c.font = `900 ${Math.min(14, width * .045)}px system-ui`; c.fillText(active ? active.animal.name.toUpperCase() : done ? 'HOORAY!' : ANIMALS[score % ANIMALS.length].name.toUpperCase(), 82 + Math.min(120, width * .38) / 2, 30);
-    c.fillStyle = 'rgba(255,255,255,.92)'; roundedRect(c, width - 91, 12, 79, 36, 18); c.fill(); c.fillStyle = '#7C4A20'; c.font = '900 13px system-ui'; c.fillText(`Stack ${GOAL}!`, width - 51, 30);
-    if (done) { c.fillStyle = '#fff'; c.font = '900 24px system-ui'; c.fillText('🌟 Amazing! 🌟', width / 2, height * .34); }
+    particles.forEach((p) => {
+      p.life -= dt; p.x += p.vx * dt; p.y += p.vy * dt; p.vy += 210 * dt;
+      c.globalAlpha = Math.max(0, p.life / p.max);
+      c.fillStyle = p.color;
+      if (p.star) { c.font = `${p.r * 3}px system-ui`; c.fillText('✦', p.x, p.y); }
+      else { c.beginPath(); c.arc(p.x, p.y, p.r, 0, Math.PI * 2); c.fill(); }
+    });
+    c.globalAlpha = 1;
+
+    // Top centered Lingokids-style compact side-by-side white score oval + coral English word pill
+    c.save();
+    c.shadowColor = 'rgba(24, 98, 128, 0.25)';
+    c.shadowBlur = 10;
+    c.shadowOffsetY = 3;
+    const scoreW = 72;
+    const pillW = Math.min(132, Math.max(92, width * 0.28));
+    const hudGap = 8;
+    const hudStartX = (width - (scoreW + hudGap + pillW)) / 2;
+    const scoreCenterX = hudStartX + scoreW / 2;
+    const wordCenterX = hudStartX + scoreW + hudGap + pillW / 2;
+    c.fillStyle = '#FFFFFF';
+    roundedRect(c, hudStartX, 10, scoreW, 32, 16);
+    c.fill();
+    c.fillStyle = '#FF6B6B';
+    roundedRect(c, hudStartX + scoreW + hudGap, 10, pillW, 32, 16);
+    c.fill();
+    c.restore();
+
+    c.textAlign = 'center';
+    c.textBaseline = 'middle';
+    c.fillStyle = '#B44028';
+    c.font = '900 19px system-ui';
+    c.fillText(`${score}`, scoreCenterX, 26);
+    c.fillStyle = '#FFFFFF';
+    c.font = '900 15px system-ui';
+    c.fillText(active ? active.animal.name.toLowerCase() : done ? 'hooray!' : ANIMALS[score % ANIMALS.length].name.toLowerCase(), wordCenterX, 26);
+
     raf = requestAnimationFrame(draw);
   }
-  spawn(); raf = requestAnimationFrame(draw);
-  return { unmount() { disposed = true; clearTimeout(spawnTimer); cancelAnimationFrame(raf); observer.disconnect(); listeners.splice(0).forEach((remove) => remove()); root.remove(); } };
+
+  spawn();
+  raf = requestAnimationFrame(draw);
+  return {
+    unmount() {
+      disposed = true;
+      clearTimeout(spawnTimer);
+      cancelAnimationFrame(raf);
+      observer.disconnect();
+      listeners.splice(0).forEach((remove) => remove());
+      root.remove();
+    },
+  };
 }
-
-

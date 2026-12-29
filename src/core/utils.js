@@ -1,4 +1,67 @@
-// Shared DOM, math, confetti, and Canvas character helpers
+// Shared DOM, math, confetti, landscape-stage coordinate helpers, and Canvas character helpers
+
+let stageNode = null;
+let stageRotated = false;
+let overlayNode = null;
+
+export function setStageElement(node, rotated = false) {
+  stageNode = node || null;
+  stageRotated = Boolean(rotated);
+  overlayNode = node || null;
+}
+
+export function setStageRotated(rotated) {
+  stageRotated = Boolean(rotated);
+}
+
+export function isStageRotated() {
+  return stageRotated;
+}
+
+export function getOverlayRoot() {
+  if (overlayNode && overlayNode.isConnected) return overlayNode;
+  if (stageNode && stageNode.isConnected) return stageNode;
+  return typeof document !== 'undefined' ? document.body : null;
+}
+
+export function getStageSize() {
+  if (stageNode) {
+    return {
+      width: Math.max(1, stageNode.clientWidth || window.innerWidth),
+      height: Math.max(1, stageNode.clientHeight || window.innerHeight),
+    };
+  }
+  if (typeof window === 'undefined') return { width: 800, height: 450 };
+  return stageRotated
+    ? { width: window.innerHeight, height: window.innerWidth }
+    : { width: window.innerWidth, height: window.innerHeight };
+}
+
+export function toStagePointer(clientX, clientY) {
+  if (!stageRotated || typeof window === 'undefined') {
+    return { x: clientX, y: clientY };
+  }
+  return {
+    x: clientY,
+    y: window.innerWidth - clientX,
+  };
+}
+
+export function getStageRect(node) {
+  const r = node.getBoundingClientRect();
+  if (!stageRotated || typeof window === 'undefined') {
+    return r;
+  }
+  const W = window.innerWidth;
+  return {
+    left: r.top,
+    right: r.bottom,
+    top: W - r.right,
+    bottom: W - r.left,
+    width: r.height,
+    height: r.width,
+  };
+}
 
 export function randInt(min, max) {
   return Math.floor(Math.random() * (max - min + 1)) + min;
@@ -63,12 +126,14 @@ const activeTransientTimers = new Set();
 const activeTransientNodes = new Set();
 
 export function confettiBurst(count = 28) {
-  if (typeof document === 'undefined') return;
+  const host = getOverlayRoot();
+  if (!host) return;
   const layer = document.createElement('div');
   layer.className = 'confetti-layer';
 
-  const originX = window.innerWidth * 0.5;
-  const originY = window.innerHeight * 0.35;
+  const { width, height } = getStageSize();
+  const originX = width * 0.5;
+  const originY = height * 0.35;
 
   for (let i = 0; i < count; i += 1) {
     const piece = document.createElement('div');
@@ -86,7 +151,7 @@ export function confettiBurst(count = 28) {
     layer.appendChild(piece);
   }
 
-  document.body.appendChild(layer);
+  host.appendChild(layer);
   activeTransientNodes.add(layer);
   const tid = setTimeout(() => {
     activeTransientTimers.delete(tid);
@@ -99,7 +164,8 @@ export function confettiBurst(count = 28) {
 let activeToastTimer = null;
 let activeToastNode = null;
 export function showWordToast(text) {
-  if (typeof document === 'undefined' || !text) return;
+  const host = getOverlayRoot();
+  if (!host || !text) return;
   if (activeToastNode) {
     activeToastNode.remove();
     activeToastNode = null;
@@ -113,7 +179,7 @@ export function showWordToast(text) {
   const toast = document.createElement('div');
   toast.className = 'word-toast';
   toast.textContent = text;
-  document.body.appendChild(toast);
+  host.appendChild(toast);
   activeToastNode = toast;
   activeToastTimer = setTimeout(() => {
     activeTransientTimers.delete(activeToastTimer);

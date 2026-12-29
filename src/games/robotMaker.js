@@ -434,8 +434,8 @@ const STYLES = `
 
 .rb-stage-pill {
   position: absolute;
-  top: 8px;
-  left: 10px;
+  top: 10px;
+  left: 64px;
   z-index: 4;
   padding: 5px 12px;
   border-radius: 999px;
@@ -854,6 +854,7 @@ const STYLES = `
   .rb-panel {
     flex: 1 1 54%;
     justify-content: center;
+    padding-top: 56px;
   }
 }
 
@@ -870,7 +871,7 @@ const STYLES = `
   }
   .rb-panel {
     flex: 1 1 60%;
-    padding: 6px 8px;
+    padding: 50px 8px 6px;
     gap: 5px;
     justify-content: space-between;
   }

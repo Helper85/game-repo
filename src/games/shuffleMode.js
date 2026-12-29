@@ -265,13 +265,21 @@ const STYLES = `
   width: 100%;
   height: 100%;
   min-height: 0;
-  display: flex;
-  flex-direction: column;
   background: linear-gradient(180deg, #F6F0FF 0%, #FFFDF8 100%);
-  padding: 10px 12px 12px;
-  gap: 8px;
   position: relative;
   overflow: hidden;
+  container-type: size;
+  container-name: sh;
+}
+
+.sh-layout {
+  width: 100%;
+  height: 100%;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  padding: 10px 12px 12px;
+  gap: 8px;
 }
 
 .sh-timer-bar-wrap {
@@ -279,6 +287,8 @@ const STYLES = `
   flex-direction: column;
   gap: 6px;
   padding: 8px 12px;
+  width: auto;
+  margin: 0 202px 0 56px;
   border-radius: 18px;
   background: #FFFFFF;
   border: 2px solid #E5DBFF;
@@ -417,8 +427,8 @@ const STYLES = `
   gap: 12px;
 }
 
-@media (max-height: 520px) and (min-width: 480px) {
-  .sh-root {
+@container sh (max-height: 520px) and (min-width: 480px) {
+  .sh-layout {
     padding: 6px 10px 8px;
     gap: 5px;
   }
@@ -452,8 +462,8 @@ const STYLES = `
     gap: 6px;
   }
   .sh-count-item {
-    width: clamp(28px, 10dvh, 42px);
-    height: clamp(28px, 10dvh, 42px);
+    width: clamp(28px, 10cqh, 46px);
+    height: clamp(28px, 10cqh, 46px);
     border-radius: 11px;
     padding: 3px;
   }
@@ -583,19 +593,19 @@ const STYLES = `
   background: #FFFFFF;
   border: 4px solid #D0BFFF;
   box-shadow: 0 8px 20px rgba(132, 94, 247, 0.12);
-  padding: clamp(6px, 2vh, 14px) 12px;
+  padding: clamp(6px, 2cqh, 14px) 12px;
   display: flex;
   flex-wrap: wrap;
   align-items: center;
   align-content: center;
   justify-content: center;
-  gap: clamp(5px, 1.5vh, 14px);
+  gap: clamp(5px, 1.5cqh, 14px);
   overflow: hidden;
 }
 
 .sh-count-item {
-  width: clamp(32px, min(14vw, 15dvh), 80px);
-  height: clamp(32px, min(14vw, 15dvh), 80px);
+  width: clamp(32px, min(14cqw, 15cqh), 80px);
+  height: clamp(32px, min(14cqw, 15cqh), 80px);
   border-radius: 16px;
   background: #F8F9FA;
   display: grid;
@@ -748,7 +758,8 @@ export function mountGame(container, ctx) {
   );
 
   const stageEl = el('div', { className: 'sh-stage' });
-  root.append(styleEl, topWrapEl, stageEl);
+  const layoutEl = el('div', { className: 'sh-layout' }, topWrapEl, stageEl);
+  root.append(styleEl, layoutEl);
   container.innerHTML = '';
   container.appendChild(root);
 

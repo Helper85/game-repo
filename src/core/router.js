@@ -11,11 +11,42 @@ import {
   shuffle,
   showWordToast,
   drawBuddyCanvas,
+  setStageElement,
+  setStageRotated,
+  getStageRect,
+  toStagePointer,
+  getStageSize,
+  getOverlayRoot,
 } from './utils.js';
 import { openStickerBookModal } from '../ui/stickerBook.js';
 import { openParentGateModal } from '../ui/parentGate.js';
 
+const GAME_DISPLAY = {
+  'dentist-visit': { ko: '치과 의사', cat: 'life', buddies: ['nori', 'poko'] },
+  'animal-stack': { ko: '동물 쌓기', cat: 'action', buddies: ['momo', 'pip'] },
+  'music-piano': { ko: '무지개 피아노', cat: 'create', buddies: ['bibi', 'nori'] },
+  'robot-maker': { ko: '로봇 만들기', cat: 'create', buddies: ['pip', 'bibi'] },
+  'pizza-maker': { ko: '피자 만들기', cat: 'life', buddies: ['poko', 'momo'] },
+  'shape-sort': { ko: '도형 분류', cat: 'brain', buddies: ['bibi', 'nori'] },
+  'fruit-runner': { ko: '과일 러너', cat: 'action', buddies: ['pip', 'momo'] },
+  'catch-count': { ko: '과일 받기', cat: 'action', buddies: ['poko', 'pip'] },
+  'memory-cards': { ko: '기억력 카드', cat: 'brain', buddies: ['nori', 'momo'] },
+  'brush-shine': { ko: '양치 습관', cat: 'life', buddies: ['momo', 'poko'] },
+};
+
+const CATEGORIES = [
+  { id: 'all', icon: '🎮', label: '전체' },
+  { id: 'life', icon: '🦷', label: '생활·요리' },
+  { id: 'action', icon: '🐾', label: '동물·액션' },
+  { id: 'brain', icon: '🧩', label: '두뇌·퍼즐' },
+  { id: 'create', icon: '🎹', label: '음악·만들기' },
+];
+
 export function createAppRouter({ root, store, audio, games, shuffleGame }) {
+  const stageEl = el('div', { className: 'landscape-stage' });
+  root.innerHTML = '';
+  root.appendChild(stageEl);
+
   let activeCleanup = null;
   let activeGameEntry = null;
   let currentSpeakPrompt = '';
@@ -23,8 +54,22 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
   let celebrateTimer = null;
   let welcomeTimer = null;
   let viewUnsubscribe = null;
-  let hubScrollTop = 0;
+  let activeCategory = 'all';
+  let carouselScrollLeft = 0;
   let buddyScrollLeft = 0;
+
+  function syncOrientation() {
+    if (typeof window === 'undefined') return;
+    const shouldRotate = window.innerHeight > window.innerWidth && window.innerWidth <= 920;
+    stageEl.classList.toggle('is-rotated', shouldRotate);
+    setStageRotated(shouldRotate);
+    setStageElement(stageEl, shouldRotate);
+  }
+
+  syncOrientation();
+  if (typeof window !== 'undefined') {
+    window.addEventListener('resize', syncOrientation);
+  }
 
   function clearActiveGame() {
     if (viewUnsubscribe) {
@@ -58,93 +103,85 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     hudNodes = null;
   }
 
-  function renderClouds() {
+  function renderLogoMark(buddy) {
+    const face = el('span', { className: 'logo-buddy-o', style: { background: buddy.bg } });
+    face.innerHTML = buddy.svg('cheer');
     return el(
       'div',
-      { className: 'sky-clouds', 'aria-hidden': 'true' },
-      el('div', { className: 'sky-cloud c1' }),
-      el('div', { className: 'sky-cloud c2' })
+      { className: 'lk-logo', 'aria-label': 'PlayJoy Arcade' },
+      el('span', { className: 'lk-logo-text' }, 'Play'),
+      face,
+      el('span', { className: 'lk-logo-text' }, 'Joy')
     );
   }
 
   function renderHub() {
     clearActiveGame();
+    syncOrientation();
     const state = store.getState();
     const buddy = getCharacterById(state.characterId);
 
-    root.classList.add('is-hub');
-    root.innerHTML = '';
-    root.appendChild(el('div', { className: 'hub-stars-layer', 'aria-hidden': 'true' }));
+    stageEl.classList.add('is-hub');
+    stageEl.innerHTML = '';
+    stageEl.appendChild(el('div', { className: 'hub-stars-layer', 'aria-hidden': 'true' }));
 
-    const shell = el('div', { className: 'hub-shell' });
+    const shell = el('div', { className: 'hub-landscape-shell' });
 
-    // Header
-    const avatarBox = el('div', { className: 'buddy-chip', style: { background: buddy.bg } });
-    avatarBox.innerHTML = buddy.svg('happy');
-    const playingWithSpan = el('span', {}, `Playing with ${buddy.name}`);
+    // 1. Top Header (Avatar | PlayJoy Logo | Shuffle + Utility Circles)
+    const avatarCircle = el('button', {
+      className: 'lk-avatar-btn',
+      'aria-label': `Buddy ${buddy.name}`,
+      style: { background: buddy.bg },
+      onClick: () => {
+        audio.unlock();
+        audio.play('pop');
+        const cur = getCharacterById(store.getState().characterId);
+        audio.speak(`Hi! I am ${cur.name}. Let's play!`);
+      },
+    });
+    avatarCircle.innerHTML = buddy.svg('happy');
 
-    const brandPill = el(
+    const logoCenter = renderLogoMark(buddy);
+
+    const shufflePill = el(
       'button',
       {
-        className: 'brand-pill',
+        className: 'lk-orange-pill',
         onClick: () => {
           audio.unlock();
-          audio.play('pop');
-          const cur = getCharacterById(store.getState().characterId);
-          audio.speak(`Hi! I am ${cur.name}. Let's play and learn!`);
+          audio.play('fanfare');
+          carouselScrollLeft = carousel.scrollLeft;
+          buddyScrollLeft = worldRow.scrollLeft;
+          launchGame(shuffleGame);
         },
       },
-      avatarBox,
-      el(
-        'div',
-        { className: 'brand-title' },
-        el('strong', {}, 'PlayJoy Arcade'),
-        playingWithSpan
-      )
+      el('span', {}, '⚡ 셔플 플레이'),
+      el('span', { className: 'lk-pill-plus' }, '▶')
     );
 
-    const starBtn = el(
+    const starPill = el(
       'button',
       {
-        className: 'star-jar-btn',
-        title: 'Open Sticker Book',
+        className: 'lk-star-pill',
+        title: 'Sticker Book',
+        'aria-label': 'Open Sticker Book',
         onClick: () => {
           audio.unlock();
           audio.play('star');
           openStickerBookModal({ store, audio });
         },
       },
-      el('span', {}, '★'),
-      el('span', {}, String(state.stars)),
-      el('span', { className: 'star-jar-progress' }, `🎁 ${state.giftStarsProgress}/${STARS_PER_GIFT}`)
+      `★ ${state.stars}`
     );
 
     const isAudioOn = (s) => !s.muted && (s.soundEnabled || s.voiceEnabled || s.bgmEnabled);
-    const soundBtn = el(
-      'button',
-      {
-        className: 'icon-btn',
-        'aria-label': 'Toggle Sound',
-        onClick: () => {
-          audio.unlock();
-          const on = store.toggleMuteAll();
-          if (on) {
-            audio.play('pop');
-          } else {
-            audio.stopSpeech();
-          }
-        },
-      },
-      isAudioOn(state) ? '🔊' : '🔇'
-    );
-
     const bgmBtn = el(
       'button',
       {
-        className: 'icon-btn',
+        className: 'lk-round-btn',
         'aria-label': 'Toggle Music',
         title: 'Background Music',
-        style: { opacity: !state.muted && state.bgmEnabled ? '1' : '0.45' },
+        style: { opacity: !state.muted && state.bgmEnabled ? '1' : '0.48' },
         onClick: () => {
           audio.unlock();
           store.toggleBgm({ unmuteIfMuted: true });
@@ -154,29 +191,25 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       '🎵'
     );
 
-    viewUnsubscribe = store.subscribe((s) => {
-      soundBtn.textContent = isAudioOn(s) ? '🔊' : '🔇';
-      bgmBtn.style.opacity = !s.muted && s.bgmEnabled ? '1' : '0.45';
-    });
-
-    const stickerBtn = el(
+    const soundBtn = el(
       'button',
       {
-        className: 'icon-btn',
-        'aria-label': 'Sticker Book',
+        className: 'lk-round-btn',
+        'aria-label': 'Toggle Sound',
         onClick: () => {
           audio.unlock();
-          audio.play('pop');
-          openStickerBookModal({ store, audio });
+          const on = store.toggleMuteAll();
+          if (on) audio.play('pop');
+          else audio.stopSpeech();
         },
       },
-      '🎨'
+      isAudioOn(state) ? '🔊' : '🔇'
     );
 
     const parentBtn = el(
       'button',
       {
-        className: 'icon-btn',
+        className: 'lk-round-btn',
         'aria-label': 'Parents Area',
         onClick: () => {
           audio.unlock();
@@ -187,126 +220,274 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       '⚙️'
     );
 
-    const header = el(
+    viewUnsubscribe = store.subscribe((s) => {
+      soundBtn.textContent = isAudioOn(s) ? '🔊' : '🔇';
+      bgmBtn.style.opacity = !s.muted && s.bgmEnabled ? '1' : '0.48';
+    });
+
+    const topBar = el(
       'header',
-      { className: 'hub-header' },
-      brandPill,
-      el('div', { className: 'hub-actions' }, starBtn, stickerBtn, bgmBtn, soundBtn, parentBtn)
+      { className: 'lk-header' },
+      avatarCircle,
+      logoCenter,
+      el('div', { className: 'lk-header-right' }, shufflePill, starPill, bgmBtn, soundBtn, parentBtn)
     );
 
-    // Shuffle Hero Banner
-    const shuffleBanner = el(
-      'section',
-      { className: 'shuffle-banner' },
-      el(
-        'div',
-        { className: 'shuffle-copy' },
-        el('span', { className: 'shuffle-tag' }, 'MINI-GAMES SHUFFLE'),
-        el('h1', {}, 'Play, Tap & Learn Together!'),
-        el('p', {}, '3 rapid-fire surprises with English voice & bonus stars')
-      ),
-      el(
-        'button',
-        {
-          className: 'kid-btn yellow',
-          style: { zIndex: 1, flexShrink: 0, fontSize: '1.08rem', padding: '12px 22px' },
-          onClick: () => {
-            audio.unlock();
-            audio.play('fanfare');
-            hubScrollTop = shell.scrollTop;
-            buddyScrollLeft = buddyStrip.scrollLeft;
-            launchGame(shuffleGame);
-          },
+    // 2. Middle Row: Horizontal Carousel of 16:9 Scene Cards
+    const hubAbort = new AbortController();
+    const attachHorizontalScroll = (stripEl) => {
+      let dragging = false;
+      let moved = false;
+      let startStageX = 0;
+      let startScrollLeft = 0;
+      let suppressClick = false;
+      let clearSuppressTimer = 0;
+      const { signal } = hubAbort;
+
+      stripEl.addEventListener(
+        'wheel',
+        (e) => {
+          if (stripEl.scrollWidth <= stripEl.clientWidth) return;
+          const delta = Math.abs(e.deltaY) >= Math.abs(e.deltaX) ? e.deltaY : e.deltaX;
+          if (delta !== 0) {
+            stripEl.style.scrollSnapType = 'none';
+            stripEl.scrollLeft += delta;
+            e.preventDefault();
+          }
         },
-        '⚡ Play Shuffle!'
-      )
-    );
+        { passive: false, signal }
+      );
 
-    // Buddy Strip (updates in place so scroll and voice stay intact)
-    const buddyStrip = el('div', { className: 'buddy-strip', role: 'list', 'aria-label': 'Choose your buddy' });
-    const buddyButtons = CHARACTERS.map((char) => {
-      const av = el('div', { className: 'avatar-sm', style: { background: char.bg } });
-      av.innerHTML = char.svg(char.id === state.characterId ? 'cheer' : 'happy');
-      const pill = el(
+      stripEl.addEventListener(
+        'pointerdown',
+        (e) => {
+          if (e.pointerType !== 'mouse') {
+            stripEl.style.scrollSnapType = '';
+            return;
+          }
+          if (e.button !== 0) return;
+          dragging = true;
+          moved = false;
+          startStageX = toStagePointer(e.clientX, e.clientY).x;
+          startScrollLeft = stripEl.scrollLeft;
+        },
+        { signal }
+      );
+
+      if (typeof window !== 'undefined') {
+        window.addEventListener(
+          'pointermove',
+          (e) => {
+            if (!dragging) return;
+            const dx = toStagePointer(e.clientX, e.clientY).x - startStageX;
+            if (!moved && Math.abs(dx) > 6) {
+              moved = true;
+              stripEl.style.scrollSnapType = 'none';
+            }
+            if (moved) {
+              stripEl.scrollLeft = startScrollLeft - dx;
+            }
+          },
+          { signal }
+        );
+
+        const endMouseDrag = () => {
+          if (!dragging) return;
+          dragging = false;
+          if (moved) {
+            suppressClick = true;
+            clearTimeout(clearSuppressTimer);
+            clearSuppressTimer = setTimeout(() => {
+              suppressClick = false;
+            }, 80);
+          }
+          moved = false;
+        };
+        window.addEventListener('pointerup', endMouseDrag, { signal });
+        window.addEventListener('pointercancel', endMouseDrag, { signal });
+      }
+
+      stripEl.addEventListener(
+        'click',
+        (e) => {
+          if (suppressClick) {
+            e.preventDefault();
+            e.stopPropagation();
+            suppressClick = false;
+          }
+        },
+        { capture: true, signal }
+      );
+
+      signal.addEventListener('abort', () => clearTimeout(clearSuppressTimer), { once: true });
+    };
+
+    const carousel = el('div', { className: 'lk-card-carousel', role: 'list' });
+
+    function populateCards() {
+      carousel.innerHTML = '';
+      const filtered = activeCategory === 'all'
+        ? games
+        : games.filter((g) => GAME_DISPLAY[g.GAME_META.id]?.cat === activeCategory);
+
+      filtered.forEach((entry) => {
+        const meta = entry.GAME_META;
+        const info = GAME_DISPLAY[meta.id] || { ko: meta.title, buddies: ['momo', 'poko'] };
+        const stats = state.gameStats[meta.id] || { plays: 0, stars: 0 };
+
+        const artBox = el('div', { className: 'lk-card-art', style: { background: meta.accent || '#E9F9FF' } });
+        artBox.innerHTML = meta.iconSvg || '';
+
+        const miniFaces = el('div', { className: 'lk-card-buddies', 'aria-hidden': 'true' });
+        info.buddies.forEach((bid) => {
+          const b = getCharacterById(bid);
+          const dot = el('span', { className: 'lk-mini-face', style: { background: b.bg } });
+          dot.innerHTML = b.svg('happy');
+          miniFaces.appendChild(dot);
+        });
+
+        const labelPill = el('span', { className: 'lk-card-label' }, info.ko);
+
+        const card = el(
+          'button',
+          {
+            className: 'lk-game-card',
+            'aria-label': `${meta.title} (${info.ko})`,
+            onClick: () => {
+              audio.unlock();
+              audio.play('pop');
+              carouselScrollLeft = carousel.scrollLeft;
+              buddyScrollLeft = worldRow.scrollLeft;
+              launchGame(entry);
+            },
+          },
+          artBox,
+          miniFaces,
+          labelPill,
+          stats.plays > 0 ? el('span', { className: 'lk-card-check', title: 'Completed!' }, '✓') : null
+        );
+        carousel.appendChild(card);
+      });
+    }
+
+    // 3. Bottom Row: Circular Buddy/World Medallions + Floating Dark-Purple Dock
+    const worldRow = el('div', { className: 'lk-world-row', role: 'list', 'aria-label': 'Buddies & Worlds' });
+    const buddyNodes = CHARACTERS.map((char) => {
+      const circle = el(
         'button',
         {
-          className: `buddy-pill ${char.id === state.characterId ? 'active' : ''}`,
+          className: `lk-world-circle ${char.id === state.characterId ? 'active' : ''}`,
+          style: { '--ring-color': char.color, background: char.bg },
+          'aria-label': `Select ${char.name}`,
           onClick: () => {
             audio.unlock();
             audio.play('pop');
             store.setCharacter(char.id);
             audio.speak(`Go ${char.name}!`);
-            avatarBox.style.background = char.bg;
-            avatarBox.innerHTML = char.svg('happy');
-            playingWithSpan.textContent = `Playing with ${char.name}`;
-            buddyButtons.forEach(({ c, el: btnEl, avEl }) => {
-              const active = c.id === char.id;
-              btnEl.classList.toggle('active', active);
-              avEl.innerHTML = c.svg(active ? 'cheer' : 'happy');
+            avatarCircle.style.background = char.bg;
+            avatarCircle.innerHTML = char.svg('happy');
+            const newLogo = renderLogoMark(char);
+            logoCenter.replaceWith(newLogo);
+            buddyNodes.forEach(({ c, node }) => {
+              node.classList.toggle('active', c.id === char.id);
             });
           },
-        },
-        av,
-        el('span', {}, char.name)
+        }
       );
-      buddyStrip.appendChild(pill);
-      return { c: char, el: pill, avEl: av };
+      circle.innerHTML = char.svg(char.id === state.characterId ? 'cheer' : 'happy');
+      circle.appendChild(el('span', { className: 'lk-world-tag' }, char.name));
+      worldRow.appendChild(circle);
+      return { c: char, node: circle };
     });
 
-    // Mini-Game Cards Grid
-    const grid = el(
-      'main',
-      { className: 'games-grid' },
-      ...games.map((entry) => {
-        const meta = entry.GAME_META;
-        const stats = state.gameStats[meta.id] || { stars: 0 };
-        const stage = el('div', {
-          className: 'game-card-stage',
-          style: { '--card-bg': meta.accent || '#E9F9FF' },
-        });
-        stage.innerHTML = meta.iconSvg || '<span style="font-size:3rem">🎮</span>';
-        stage.appendChild(
-          el(
-            'span',
-            { className: 'game-card-badge', style: { '--card-accent': meta.color || '#29B6FF' } },
-            meta.badge || 'PLAY'
-          )
-        );
-        if (stats.stars > 0) {
-          stage.appendChild(el('span', { className: 'game-card-stars' }, `★ ${stats.stars}`));
-        }
-        if (stats.plays > 0) {
-          stage.appendChild(el('span', { className: 'game-card-done', title: 'Completed!' }, '✓'));
-        }
-
-        return el(
-          'button',
-          {
-            className: 'game-card',
-            style: { '--card-shade': meta.shade || '#D8E2F0' },
-            onClick: () => {
-              audio.unlock();
-              audio.play('pop');
-              hubScrollTop = shell.scrollTop;
-              buddyScrollLeft = buddyStrip.scrollLeft;
-              launchGame(entry);
-            },
-          },
-          stage,
-          el('h2', { className: 'game-card-title' }, meta.title),
-          el('p', { className: 'game-card-sub' }, meta.subtitle)
-        );
-      })
+    // Extra circular world shortcuts (Shuffle, Sticker Book) just like the video's bottom row
+    const shuffleMedallion = el(
+      'button',
+      {
+        className: 'lk-world-circle lk-world-special',
+        style: { '--ring-color': '#845EF7', background: 'linear-gradient(135deg, #FF66B3, #845EF7)' },
+        'aria-label': 'Mini-Games Shuffle',
+        onClick: () => {
+          audio.unlock();
+          audio.play('fanfare');
+          carouselScrollLeft = carousel.scrollLeft;
+          buddyScrollLeft = worldRow.scrollLeft;
+          launchGame(shuffleGame);
+        },
+      },
+      el('span', { style: { fontSize: '1.9rem' } }, '⚡'),
+      el('span', { className: 'lk-world-tag' }, '셔플')
     );
 
-    shell.append(header, shuffleBanner, buddyStrip, grid);
-    root.appendChild(shell);
-    if (hubScrollTop > 0) {
-      shell.scrollTop = hubScrollTop;
-    }
-    if (buddyScrollLeft > 0) {
-      buddyStrip.scrollLeft = buddyScrollLeft;
-    }
+    const stickerMedallion = el(
+      'button',
+      {
+        className: 'lk-world-circle lk-world-special',
+        style: { '--ring-color': '#FFD43B', background: 'linear-gradient(135deg, #FF922B, #FFD43B)' },
+        'aria-label': 'Sticker Book',
+        onClick: () => {
+          audio.unlock();
+          audio.play('star');
+          openStickerBookModal({ store, audio });
+        },
+      },
+      el('span', { style: { fontSize: '1.85rem' } }, '🎨'),
+      el('span', { className: 'lk-world-tag' }, `스티커 ${state.unlockedStickers.length}`)
+    );
+
+    worldRow.append(shuffleMedallion, stickerMedallion);
+
+    // Floating Purple Category Dock (matching bottom pill in video 00:53)
+    const dockButtons = CATEGORIES.map((cat) => {
+      const btn = el(
+        'button',
+        {
+          className: `lk-dock-btn ${activeCategory === cat.id ? 'active' : ''}`,
+          'aria-label': cat.label,
+          title: cat.label,
+          onClick: () => {
+            audio.unlock();
+            audio.play('pop');
+            activeCategory = cat.id;
+            carouselScrollLeft = 0;
+            populateCards();
+            carousel.scrollLeft = 0;
+            dockButtons.forEach(({ id, el: bEl }) => bEl.classList.toggle('active', id === cat.id));
+          },
+        },
+        el('span', { className: 'lk-dock-ico' }, cat.icon),
+        el('span', { className: 'lk-dock-lbl' }, cat.label)
+      );
+      return { id: cat.id, el: btn };
+    });
+
+    const dockPill = el('nav', { className: 'lk-bottom-dock', 'aria-label': 'Game Categories' }, ...dockButtons.map((d) => d.el));
+    const giftCornerBtn = el(
+      'button',
+      {
+        className: 'lk-gift-fab',
+        'aria-label': 'Gift Sticker Progress',
+        onClick: () => {
+          audio.unlock();
+          audio.play('star');
+          openStickerBookModal({ store, audio });
+        },
+      },
+      el('span', {}, '🎁'),
+      el('span', { className: 'lk-gift-badge' }, `${state.giftStarsProgress}/${STARS_PER_GIFT}`)
+    );
+
+    const footerBand = el('div', { className: 'lk-footer-band' }, dockPill, giftCornerBtn);
+
+    populateCards();
+    attachHorizontalScroll(carousel);
+    attachHorizontalScroll(worldRow);
+    activeCleanup = () => hubAbort.abort();
+    shell.append(topBar, carousel, worldRow, footerBand);
+    stageEl.appendChild(shell);
+
+    if (carouselScrollLeft > 0) carousel.scrollLeft = carouselScrollLeft;
+    if (buddyScrollLeft > 0) worldRow.scrollLeft = buddyScrollLeft;
   }
 
   function showCelebrationModal({ gameEntry, stars, score, words, summary }) {
@@ -326,9 +507,7 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
 
     const state = store.getState();
     const buddy = getCharacterById(state.characterId);
-    const buddyBox = el('div', {
-      className: 'celebrate-buddy',
-    });
+    const buddyBox = el('div', { className: 'celebrate-buddy' });
     buddyBox.innerHTML = buddy.svg('cheer');
 
     const starsRow = el(
@@ -419,57 +598,50 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     );
 
     backdrop.appendChild(card);
-    document.body.appendChild(backdrop);
+    (getOverlayRoot() || document.body).appendChild(backdrop);
   }
 
   function launchGame(gameEntry) {
     clearActiveGame();
+    syncOrientation();
     activeGameEntry = gameEntry;
     const state = store.getState();
     const buddy = getCharacterById(state.characterId);
 
-    root.classList.remove('is-hub');
-    root.innerHTML = '';
-    root.appendChild(renderClouds());
+    stageEl.classList.remove('is-hub');
+    stageEl.innerHTML = '';
 
-    const shell = el('div', { className: 'game-shell' });
+    const shell = el('div', { className: 'game-fullscreen-shell' });
+    const stageMount = el('div', { className: 'game-fullscreen-mount' });
 
-    const avatarEl = el('div', { className: 'game-hud-avatar', style: { background: buddy.bg } });
-    avatarEl.innerHTML = buddy.svg('happy');
+    const pipsEl = el('div', { className: 'hud-pips lk-float-pips', style: { display: 'none' } });
+    hudNodes = { pipsEl };
 
-    const titleEl = el('span', { className: 'game-hud-title' }, gameEntry.GAME_META.title);
-    const hintEl = el('span', { className: 'game-hud-hint' }, gameEntry.GAME_META.subtitle || '');
-    const pipsEl = el('div', { className: 'hud-pips', style: { display: 'none' } });
-
-    hudNodes = { titleEl, hintEl, pipsEl };
-
-    const backBtn = el(
+    // Top-left floating dark-navy X close circle (exact Lingokids style!)
+    const closeBtn = el(
       'button',
       {
-        className: 'icon-btn',
+        className: 'lk-float-close',
         'aria-label': 'Back to games',
         onClick: () => {
           audio.play('pop');
           renderHub();
         },
       },
-      '←'
+      '✕'
     );
 
+    // Compact discreet top-right utility pill (pips + repeat voice + mute)
     const speakBtn = el(
       'button',
       {
-        className: 'icon-btn',
+        className: 'lk-float-util',
         'aria-label': 'Repeat voice instruction',
         title: 'Hear instruction again',
         onClick: () => {
           audio.unlock();
           audio.play('pop');
-          if (currentSpeakPrompt) {
-            audio.speak(currentSpeakPrompt);
-          } else {
-            audio.speak(gameEntry.GAME_META.title);
-          }
+          audio.speak(currentSpeakPrompt || gameEntry.GAME_META.title);
         },
       },
       '💬'
@@ -478,17 +650,13 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     const soundBtn = el(
       'button',
       {
-        className: 'icon-btn',
+        className: 'lk-float-util',
         'aria-label': 'Toggle sound',
         onClick: () => {
           audio.unlock();
           const on = store.toggleMuteAll();
-          soundBtn.textContent = on ? '🔊' : '🔇';
-          if (on) {
-            audio.play('pop');
-          } else {
-            audio.stopSpeech();
-          }
+          if (on) audio.play('pop');
+          else audio.stopSpeech();
         },
       },
       !state.muted && (state.soundEnabled || state.voiceEnabled || state.bgmEnabled) ? '🔊' : '🔇'
@@ -498,26 +666,10 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
       soundBtn.textContent = !s.muted && (s.soundEnabled || s.voiceEnabled || s.bgmEnabled) ? '🔊' : '🔇';
     });
 
-    const topbar = el(
-      'header',
-      { className: 'game-topbar' },
-      el(
-        'div',
-        { className: 'game-topbar-left' },
-        backBtn,
-        el(
-          'div',
-          { className: 'game-hud-pill' },
-          avatarEl,
-          el('div', { className: 'game-hud-text' }, titleEl, hintEl)
-        )
-      ),
-      el('div', { className: 'game-topbar-right' }, pipsEl, speakBtn, soundBtn)
-    );
+    const rightControls = el('div', { className: 'lk-float-right' }, pipsEl, speakBtn, soundBtn);
 
-    const stageMount = el('div', { className: 'game-stage-mount' });
-    shell.append(topbar, stageMount);
-    root.appendChild(shell);
+    shell.append(stageMount, closeBtn, rightControls);
+    stageEl.appendChild(shell);
 
     let completed = false;
     const ctx = {
@@ -528,10 +680,8 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
         store.learnWord(word, category);
         if (showToast) showWordToast(String(word).toUpperCase());
       },
-      setHud({ title, hintText, progressCurrent, progressTotal, speakText } = {}) {
+      setHud({ progressCurrent, progressTotal, speakText } = {}) {
         if (!hudNodes) return;
-        if (title !== undefined) hudNodes.titleEl.textContent = title;
-        if (hintText !== undefined) hudNodes.hintEl.textContent = hintText;
         if (speakText !== undefined) currentSpeakPrompt = speakText;
         if (progressTotal && progressTotal > 0) {
           hudNodes.pipsEl.style.display = 'flex';
@@ -560,11 +710,16 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
         confetti: confettiBurst,
         showWordToast,
         drawBuddyCanvas,
+        getStageRect,
+        toStagePointer,
+        getStageSize,
       },
     };
 
     currentSpeakPrompt = gameEntry.GAME_META.title;
     const mounted = gameEntry.mountGame(stageMount, ctx);
+
+    // Cobalt-blue bouncing buddy splash matching 00:55 & 01:17 in the video
     const welcomeChar = el('div', { className: 'buddy-welcome-char' });
     welcomeChar.innerHTML = buddy.svg('cheer');
     const welcomeSplash = el('div', { className: 'buddy-welcome-flash', 'aria-hidden': 'true' }, welcomeChar);
@@ -572,7 +727,8 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
     welcomeTimer = setTimeout(() => {
       welcomeTimer = null;
       welcomeSplash.remove();
-    }, 600);
+    }, 520);
+
     if (mounted && typeof mounted.unmount === 'function') {
       activeCleanup = mounted.unmount;
     } else if (typeof mounted === 'function') {
@@ -583,5 +739,13 @@ export function createAppRouter({ root, store, audio, games, shuffleGame }) {
   return {
     start: renderHub,
     launchGame,
+    destroy() {
+      clearActiveGame();
+      if (typeof window !== 'undefined') {
+        window.removeEventListener('resize', syncOrientation);
+      }
+      setStageElement(null);
+      setStageRotated(false);
+    },
   };
 }

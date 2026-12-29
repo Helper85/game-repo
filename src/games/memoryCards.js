@@ -389,6 +389,8 @@ const STYLES = `
   gap: 8px;
   position: relative;
   overflow: hidden;
+  container-type: size;
+  container-name: mc;
 }
 
 .mc-banner {
@@ -397,6 +399,8 @@ const STYLES = `
   justify-content: space-between;
   gap: 10px;
   padding: 6px 12px;
+  margin: 0 202px 0 56px;
+  width: auto;
   border-radius: 18px;
   background: #FFFFFF;
   border: 2px solid #FFE0EF;
@@ -480,7 +484,7 @@ const STYLES = `
   max-height: 520px;
 }
 
-@media (min-width: 540px), (max-height: 500px) and (min-width: 480px) {
+@container mc (min-width: 540px) {
   .mc-grid[data-count="4"] {
     grid-template-columns: repeat(4, minmax(0, 1fr));
     grid-template-rows: minmax(0, 1fr);
@@ -501,7 +505,7 @@ const STYLES = `
   }
 }
 
-@media (max-height: 500px) {
+@container mc (max-height: 500px) {
   .mc-banner {
     padding: 4px 10px;
   }
