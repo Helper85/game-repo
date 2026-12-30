@@ -183,7 +183,7 @@ const CSS = `
 .pzm-tray { flex: 0 0 auto; min-height: 92px; width: 100%; max-width: 620px; margin: 0 auto; padding: 8px; display: flex; align-items: center; justify-content: center; gap: 6px;
   border-radius: 22px; background: rgba(255,255,255,.93); box-shadow: 0 4px 0 #D9A877; }
 .pzm-top-btn { position: relative; flex: 1 1 0; min-width: 48px; max-width: 108px; height: 76px; padding: 4px 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 1px;
-  border-radius: 18px; background: #FFF3E8; box-shadow: 0 4px 0 #FFBC9A; touch-action: none; font-weight: 700; font-size: .72rem; transition: opacity .2s; }
+  border-radius: 18px; background: #FFF3E8; box-shadow: 0 4px 0 #FFBC9A; touch-action: none; font-weight: 700; font-size: .88rem; transition: opacity .2s; }
 .pzm-top-btn svg { width: 46px; height: 46px; pointer-events: none; }
 .pzm-top-btn:active { transform: translateY(3px); box-shadow: 0 1px 0 #FFBC9A; }
 .pzm-top-btn.full { opacity: .5; }
@@ -203,7 +203,7 @@ const CSS = `
   .pzm-wrap { flex-direction: row; padding-top: 8px; }
   .pzm-top { flex: 0 1 25%; width: auto; margin: 0; flex-direction: column; justify-content: center; padding-top: 52px; }
   .pzm-buddy { width: 58px; }
-  .pzm-bubble { flex: 0 1 auto; width: 100%; font-size: 1rem; flex-direction: column; }
+  .pzm-bubble { flex: 0 1 auto; width: 100%; font-size: 1.06rem; flex-direction: column; }
   .pzm-bubble::before { display: none; }
   .pzm-chip { width: 100%; max-width: none; flex: 0 0 auto; flex-direction: row; justify-content: center; }
   .pzm-chip-main { font-size: 1.1rem; } .pzm-chip-main svg { width: 24px; height: 24px; }

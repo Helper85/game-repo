@@ -431,28 +431,28 @@ export function mountGame(container, ctx) {
     c.shadowColor = 'rgba(24, 98, 128, 0.25)';
     c.shadowBlur = 10;
     c.shadowOffsetY = 3;
-    const scoreW = 72;
-    const pillW = Math.min(132, Math.max(92, width * 0.28));
+    const scoreW = Math.min(74, Math.max(60, width * 0.11));
+    const pillW = Math.min(144, Math.max(96, width * 0.27));
     const hudGap = 8;
     const hudStartX = (width - (scoreW + hudGap + pillW)) / 2;
     const scoreCenterX = hudStartX + scoreW / 2;
     const wordCenterX = hudStartX + scoreW + hudGap + pillW / 2;
     c.fillStyle = '#FFFFFF';
-    roundedRect(c, hudStartX, 10, scoreW, 32, 16);
+    roundedRect(c, hudStartX, 10, scoreW, 34, 17);
     c.fill();
     c.fillStyle = '#FF6B6B';
-    roundedRect(c, hudStartX + scoreW + hudGap, 10, pillW, 32, 16);
+    roundedRect(c, hudStartX + scoreW + hudGap, 10, pillW, 34, 17);
     c.fill();
     c.restore();
 
     c.textAlign = 'center';
     c.textBaseline = 'middle';
     c.fillStyle = '#B44028';
-    c.font = '900 19px system-ui';
-    c.fillText(`${score}`, scoreCenterX, 26);
+    c.font = '900 21px system-ui';
+    c.fillText(`${score}`, scoreCenterX, 27);
     c.fillStyle = '#FFFFFF';
-    c.font = '900 15px system-ui';
-    c.fillText(active ? active.animal.name.toLowerCase() : done ? 'hooray!' : ANIMALS[score % ANIMALS.length].name.toLowerCase(), wordCenterX, 26);
+    c.font = '900 17px system-ui';
+    c.fillText(active ? active.animal.name.toLowerCase() : done ? 'hooray!' : ANIMALS[score % ANIMALS.length].name.toLowerCase(), wordCenterX, 27);
 
     raf = requestAnimationFrame(draw);
   }

@@ -19,20 +19,20 @@ export const GAME_META = {
     <rect width="180" height="120" rx="16" fill="url(#pbBg)"/>
     <circle cx="24" cy="20" r="11" fill="#FFD43B" opacity="0.55"/>
     <circle cx="156" cy="20" r="9" fill="#74C0FC" opacity="0.55"/>
-    <g transform="translate(26, 33) rotate(-4)">
+    <g transform="translate(26, 29) rotate(-4)">
       <rect width="36" height="30" rx="8" fill="#4DABF7" stroke="#FFFFFF" stroke-width="2.4"/>
       <text x="18" y="21" text-anchor="middle" fill="#FFFFFF" font-family="system-ui" font-weight="900" font-size="19">c</text>
     </g>
-    <g transform="translate(72, 32)">
+    <g transform="translate(72, 28)">
       <rect width="36" height="30" rx="8" fill="#FF6B6B" stroke="#FFFFFF" stroke-width="2.4"/>
       <text x="18" y="21" text-anchor="middle" fill="#FFFFFF" font-family="system-ui" font-weight="900" font-size="19">a</text>
     </g>
-    <g transform="translate(118, 33) rotate(4)">
+    <g transform="translate(118, 29) rotate(4)">
       <rect width="36" height="30" rx="8" fill="#20C997" stroke="#FFFFFF" stroke-width="2.4"/>
       <text x="18" y="21" text-anchor="middle" fill="#FFFFFF" font-family="system-ui" font-weight="900" font-size="19">t</text>
     </g>
-    <rect x="34" y="65" width="112" height="19" rx="9.5" fill="#FFFFFF" stroke="#FFA8A8" stroke-width="2"/>
-    <text x="90" y="78.5" text-anchor="middle" fill="#D9480F" font-family="system-ui" font-weight="900" font-size="11.5">🐱 c · a · t</text>
+    <rect x="30" y="61" width="120" height="20" rx="10" fill="#FFFFFF" stroke="#FFA8A8" stroke-width="2"/>
+    <text x="90" y="75.5" text-anchor="middle" fill="#D9480F" font-family="system-ui" font-weight="900" font-size="13">🐱 c · a · t</text>
   </svg>`,
 };
 
@@ -167,13 +167,13 @@ const STYLES = `
 }
 
 .pb-prompt-en {
-  font-size: clamp(0.95rem, 2.2cqw, 1.16rem);
+  font-size: clamp(1.06rem, 2.4cqw, 1.3rem);
   font-weight: 700;
   color: #2B2D42;
 }
 
 .pb-prompt-ko {
-  font-size: clamp(0.8rem, 1.8cqw, 0.96rem);
+  font-size: clamp(0.95rem, 2.1cqw, 1.12rem);
   font-weight: 700;
   color: #D9480F;
 }
@@ -194,7 +194,7 @@ const STYLES = `
   border: 2px solid #FFADD2;
   color: #A61E4D;
   font-family: var(--font-display);
-  font-size: 0.88rem;
+  font-size: 0.96rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -249,7 +249,7 @@ const STYLES = `
   background: rgba(255, 255, 255, 0.92);
   border: 2px solid #FFD8A8;
   color: #D9480F;
-  font-size: clamp(0.84rem, 2cqh, 1rem);
+  font-size: clamp(0.98rem, 2.3cqh, 1.18rem);
   font-weight: 700;
   letter-spacing: 0.04em;
 }
@@ -310,7 +310,7 @@ const STYLES = `
   border-radius: 999px;
   background: rgba(255, 255, 255, 0.92);
   color: #087F5B;
-  font-size: clamp(0.84rem, 1.9cqw, 1rem);
+  font-size: clamp(0.94rem, 2cqw, 1.12rem);
   font-weight: 700;
   text-align: center;
   opacity: 0;
@@ -398,13 +398,15 @@ const STYLES = `
   }
   .pb-buddy { width: 42px; height: 42px; }
   .pb-actions {
-    display: grid;
-    grid-template-columns: repeat(3, minmax(0, 1fr));
-    gap: 5px;
+    display: flex;
+    flex-wrap: nowrap;
+    gap: 4px;
   }
   .pb-tool-btn {
-    padding: 0 4px;
-    font-size: 0.76rem;
+    flex: 1 1 auto;
+    white-space: nowrap;
+    padding: 0 5px;
+    font-size: 0.82rem;
     min-width: 48px;
   }
   .pb-stage {
@@ -413,11 +415,20 @@ const STYLES = `
     padding-top: 56px;
     gap: 4px;
   }
+  .pb-slots {
+    gap: 5px;
+    max-width: 100%;
+  }
+  .pb-slot {
+    width: clamp(44px, 7.2cqw, 60px);
+    height: clamp(48px, 13cqh, 60px);
+    font-size: clamp(1.3rem, 3.3cqw, 1.78rem);
+  }
   .pb-sentence-bar {
     display: none;
     min-height: 22px;
     padding: 3px 10px;
-    font-size: 0.78rem;
+    font-size: 0.88rem;
   }
   .pb-sentence-bar.show {
     display: block;

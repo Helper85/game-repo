@@ -442,7 +442,7 @@ const STYLES = `
   background: rgba(255, 255, 255, 0.94);
   border: 2px solid #BAC8FF;
   font-family: var(--font-display);
-  font-size: clamp(0.76rem, 2.3vw, 0.92rem);
+  font-size: clamp(0.9rem, 2.4vw, 1.04rem);
   font-weight: 700;
   color: #364FC7;
   box-shadow: 0 3px 0 #BAC8FF;
@@ -573,7 +573,7 @@ const STYLES = `
 
 .rb-group-label {
   font-family: var(--font-display);
-  font-size: 0.78rem;
+  font-size: 0.9rem;
   font-weight: 700;
   color: #5E5B7D;
   padding-left: 4px;
@@ -611,7 +611,7 @@ const STYLES = `
   border: 3px solid #DBE4FF;
   box-shadow: 0 4px 0 #BAC8FF;
   font-family: var(--font-display);
-  font-size: 0.72rem;
+  font-size: 0.86rem;
   font-weight: 700;
   color: #232042;
   transition: transform 0.08s ease, border-color 0.14s ease, background 0.14s ease;
@@ -673,7 +673,7 @@ const STYLES = `
   border: 3px solid #FFE066;
   box-shadow: 0 4px 0 #F59F00;
   font-family: var(--font-display);
-  font-size: 0.84rem;
+  font-size: 0.94rem;
   font-weight: 700;
   color: #5C3400;
 }
@@ -830,7 +830,7 @@ const STYLES = `
   .rb-opt-btn {
     min-height: 48px;
     padding: 3px;
-    font-size: 0.68rem;
+    font-size: 0.84rem;
   }
   .rb-opt-btn svg {
     width: 26px;
@@ -879,13 +879,13 @@ const STYLES = `
     gap: 2px;
   }
   .rb-group-label {
-    font-size: 0.7rem;
+    font-size: 0.86rem;
   }
   .rb-opt-btn {
     min-height: 48px;
     padding: 2px;
     border-radius: 12px;
-    font-size: 0.65rem;
+    font-size: 0.82rem;
   }
   .rb-opt-btn svg {
     width: 24px;
@@ -898,24 +898,24 @@ const STYLES = `
   .rb-decal-btn {
     min-height: 48px;
     padding: 4px;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
     border-radius: 12px;
   }
   .rb-nav-btn {
     min-height: 48px;
     padding: 4px 10px;
-    font-size: 0.88rem;
+    font-size: 0.96rem;
   }
   .rb-charge-btn {
     min-height: 54px;
-    font-size: 1.05rem;
+    font-size: 1.08rem;
   }
   .rb-buddy {
     width: 48px;
     height: 48px;
   }
   .rb-stage-pill {
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     padding: 3px 9px;
   }
 }

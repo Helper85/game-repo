@@ -116,7 +116,7 @@ const STYLES = `
   border-radius: 999px;
   text-align: center;
   font-family: var(--font-display);
-  font-size: clamp(0.74rem, 2.2vw, 0.9rem);
+  font-size: clamp(0.88rem, 2.4vw, 1rem);
   font-weight: 700;
   background: #F1F5F9;
   color: #64748B;
@@ -163,7 +163,7 @@ const STYLES = `
 .bs-meter-label {
   flex-shrink: 0;
   font-family: var(--font-display);
-  font-size: 0.88rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: #087F5B;
 }
@@ -418,7 +418,7 @@ const STYLES = `
 @container bs (max-height: 540px) and (min-width: 480px) {
   .bs-layout {
     display: grid;
-    grid-template-columns: minmax(185px, 32%) minmax(0, 1fr);
+    grid-template-columns: minmax(196px, 34%) minmax(0, 1fr);
     grid-template-rows: auto 1fr;
     align-items: stretch;
     padding: 8px 10px;
@@ -440,12 +440,14 @@ const STYLES = `
     align-content: center;
   }
   .bs-action-btn {
-    min-width: 160px;
-    padding: 8px 14px;
+    min-width: 170px;
+    padding: 8px 12px;
+    font-size: 0.94rem;
+    white-space: nowrap;
   }
   .bs-prompt-chip {
     padding: 8px 12px;
-    font-size: 0.88rem;
+    font-size: 0.98rem;
     text-align: center;
   }
   .bs-stage-area {

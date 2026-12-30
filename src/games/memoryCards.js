@@ -426,7 +426,7 @@ const STYLES = `
 
 .mc-round-badge {
   font-family: var(--font-display);
-  font-size: clamp(0.92rem, 2.5vw, 1.12rem);
+  font-size: clamp(1rem, 2.6vw, 1.2rem);
   font-weight: 700;
   color: #D63384;
 }
@@ -440,7 +440,7 @@ const STYLES = `
   background: #FFF0F7;
   color: #8F1D57;
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 0.98rem;
   font-weight: 700;
 }
 
@@ -527,7 +527,7 @@ const STYLES = `
     height: 90%;
   }
   .mc-label {
-    font-size: 0.78rem;
+    font-size: 0.92rem;
   }
 }
 
@@ -630,7 +630,7 @@ const STYLES = `
 .mc-label {
   flex-shrink: 0;
   font-family: var(--font-display);
-  font-size: clamp(0.84rem, 2.6vw, 1.08rem);
+  font-size: clamp(0.96rem, 2.8vw, 1.18rem);
   font-weight: 700;
   color: var(--ink);
   line-height: 1.1;

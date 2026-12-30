@@ -280,7 +280,7 @@ const STYLES = `
   background: rgba(255, 255, 255, 0.94);
   color: #2D1959;
   font-family: var(--font-display);
-  font-size: clamp(0.84rem, 2.5vw, 1rem);
+  font-size: clamp(0.94rem, 2.6vw, 1.1rem);
   font-weight: 700;
   box-shadow: 0 3px 0 rgba(0, 0, 0, 0.2);
 }
@@ -303,7 +303,7 @@ const STYLES = `
   background: rgba(255, 255, 255, 0.94);
   color: #2D1959;
   font-family: var(--font-display);
-  font-size: clamp(0.78rem, 2.2vw, 0.9rem);
+  font-size: clamp(0.9rem, 2.4vw, 1.02rem);
   font-weight: 700;
   box-shadow: 0 4px 0 #C5B3E6;
   transition: transform 0.08s ease, box-shadow 0.08s ease, background 0.15s ease;
@@ -485,7 +485,7 @@ const STYLES = `
   border: 3px solid #E9ECEF;
   box-shadow: 0 4px 0 #D8E2F0;
   font-family: var(--font-display);
-  font-size: clamp(0.8rem, 2.5vw, 0.96rem);
+  font-size: clamp(0.92rem, 2.5vw, 1.06rem);
   font-weight: 700;
   color: var(--ink);
   transition: transform 0.08s ease, border-color 0.15s ease, background 0.15s ease;
@@ -714,7 +714,7 @@ const STYLES = `
   .mp-song-badge {
     min-height: 32px;
     padding: 3px 10px;
-    font-size: 0.78rem;
+    font-size: 0.9rem;
   }
   .mp-stage-actions {
     display: none;
@@ -742,10 +742,10 @@ const STYLES = `
     overflow: hidden;
   }
   .mp-note-dot {
-    min-width: 15px;
-    height: 18px;
-    font-size: 0.58rem;
-    padding: 0 2px;
+    min-width: 18px;
+    height: 20px;
+    font-size: 0.74rem;
+    padding: 0 3px;
     border-width: 1.5px;
   }
   .mp-controls-panel {
@@ -762,7 +762,7 @@ const STYLES = `
     min-height: 48px;
     min-width: 52px;
     padding: 4px 6px;
-    font-size: 0.72rem;
+    font-size: 0.86rem;
     border-radius: 14px;
   }
   .mp-landscape-actions {
@@ -773,7 +773,7 @@ const STYLES = `
     flex: 1 1 0;
     min-height: 48px;
     padding: 4px 8px;
-    font-size: 0.74rem;
+    font-size: 0.88rem;
   }
   .mp-keyboard-shell {
     flex: 1 1 auto;

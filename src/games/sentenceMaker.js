@@ -21,12 +21,12 @@ export const GAME_META = {
     <polygon points="44,33 42,21 53,29" fill="#FFB36B" stroke="#D9480F" stroke-width="2.2"/>
     <polygon points="68,33 70,21 59,29" fill="#FFB36B" stroke="#D9480F" stroke-width="2.2"/>
     <circle cx="51" cy="40" r="2.3" fill="#2B2D42"/><circle cx="61" cy="40" r="2.3" fill="#2B2D42"/>
-    <rect x="96" y="42" width="64" height="16" rx="8" fill="#FFD43B" stroke="#FFFFFF" stroke-width="1.8"/>
-    <text x="128" y="53.5" text-anchor="middle" fill="#5C3400" font-family="system-ui" font-weight="900" font-size="10">The cat</text>
-    <rect x="100" y="61" width="56" height="16" rx="8" fill="#20C997" stroke="#FFFFFF" stroke-width="1.8"/>
-    <text x="128" y="72.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui" font-weight="900" font-size="10">is on</text>
-    <rect x="94" y="80" width="68" height="16" rx="8" fill="#4DABF7" stroke="#FFFFFF" stroke-width="1.8"/>
-    <text x="128" y="91.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui" font-weight="900" font-size="10">the box!</text>
+    <rect x="94" y="40" width="68" height="16" rx="8" fill="#FFD43B" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="128" y="51.5" text-anchor="middle" fill="#5C3400" font-family="system-ui" font-weight="900" font-size="11.5">The cat</text>
+    <rect x="98" y="59" width="60" height="16" rx="8" fill="#20C997" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="128" y="70.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui" font-weight="900" font-size="11.5">is on</text>
+    <rect x="92" y="78" width="72" height="16" rx="8" fill="#4DABF7" stroke="#FFFFFF" stroke-width="1.8"/>
+    <text x="128" y="89.5" text-anchor="middle" fill="#FFFFFF" font-family="system-ui" font-weight="900" font-size="11.5">the box!</text>
   </svg>`,
 };
 
@@ -245,9 +245,9 @@ function renderStoryScene(sceneId, active = false) {
         : '';
       return `<svg viewBox="0 0 260 150" width="100%" height="100%" aria-hidden="true">${sky}${sparkles}
         <rect x="28" y="24" width="204" height="96" rx="22" fill="${data.bg}" stroke="${active ? '#20C997' : '#96F2D7'}" stroke-width="3.5"/>
-        <text x="130" y="76" text-anchor="middle" font-size="${active ? '36' : '32'}">${data.emoji}</text>
-        <rect x="64" y="92" width="132" height="22" rx="11" fill="#FFFFFF" opacity="0.9"/>
-        <text x="130" y="107" text-anchor="middle" fill="${active ? '#087F5B' : '#5E5B7D'}" font-family="system-ui" font-weight="800" font-size="11">${data.tag}</text>
+        <text x="130" y="74" text-anchor="middle" font-size="${active ? '36' : '32'}">${data.emoji}</text>
+        <rect x="52" y="90" width="156" height="24" rx="12" fill="#FFFFFF" opacity="0.94"/>
+        <text x="130" y="106.5" text-anchor="middle" fill="${active ? '#087F5B' : '#3C395A'}" font-family="system-ui" font-weight="800" font-size="13.5">${data.tag}</text>
       </svg>`;
     }
   }
@@ -319,13 +319,13 @@ const STYLES = `
 }
 
 .sm-prompt-en {
-  font-size: clamp(0.92rem, 2cqw, 1.12rem);
+  font-size: clamp(1.06rem, 2.4cqw, 1.28rem);
   font-weight: 700;
   color: #2B2D42;
 }
 
 .sm-prompt-ko {
-  font-size: clamp(0.8rem, 1.8cqw, 0.96rem);
+  font-size: clamp(0.95rem, 2.1cqw, 1.12rem);
   font-weight: 700;
   color: #087F5B;
 }
@@ -346,7 +346,7 @@ const STYLES = `
   border: 2px solid #96F2D7;
   color: #087F5B;
   font-family: var(--font-display);
-  font-size: 0.88rem;
+  font-size: 0.96rem;
   font-weight: 700;
   display: inline-flex;
   align-items: center;
@@ -398,7 +398,7 @@ const STYLES = `
   background: rgba(255, 255, 255, 0.88);
   border: 3px dashed #ADB5BD;
   color: #495057;
-  font-size: clamp(0.95rem, 2.2cqw, 1.2rem);
+  font-size: clamp(1.06rem, 2.4cqw, 1.28rem);
   font-weight: 700;
   display: inline-grid;
   place-items: center;
@@ -451,7 +451,7 @@ const STYLES = `
   border: 3px solid #FFFFFF;
   color: #FFFFFF;
   font-family: var(--font-display);
-  font-size: clamp(0.96rem, 2.2cqw, 1.18rem);
+  font-size: clamp(1.06rem, 2.4cqw, 1.28rem);
   font-weight: 700;
   box-shadow: 0 5px 0 #1864AB;
   cursor: grab;
@@ -494,7 +494,7 @@ const STYLES = `
   }
   .sm-tool-btn {
     padding: 0 4px;
-    font-size: 0.76rem;
+    font-size: 0.88rem;
     min-width: 48px;
   }
   .sm-stage {
@@ -525,8 +525,8 @@ const STYLES = `
     padding: 6px 8px;
     gap: 6px;
   }
-  .sm-slot { min-width: 68px; min-height: 46px; padding: 4px 10px; font-size: 0.94rem; }
-  .sm-tile { min-width: 66px; min-height: 48px; padding: 6px 12px; font-size: 0.92rem; }
+  .sm-slot { min-width: 68px; min-height: 46px; padding: 4px 10px; font-size: 1.04rem; }
+  .sm-tile { min-width: 66px; min-height: 48px; padding: 6px 12px; font-size: 1.02rem; }
 }
 
 @keyframes smPop {

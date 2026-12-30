@@ -305,7 +305,7 @@ const STYLES = `
 
 .sh-challenge-tag {
   font-family: var(--font-display);
-  font-size: clamp(0.88rem, 2.5vw, 1.08rem);
+  font-size: clamp(0.98rem, 2.7vw, 1.16rem);
   font-weight: 700;
   color: #5F3DC4;
 }
@@ -316,7 +316,7 @@ const STYLES = `
   background: #F3EEFF;
   color: #5F3DC4;
   font-family: var(--font-display);
-  font-size: 0.88rem;
+  font-size: 0.98rem;
   font-weight: 700;
 }
 
@@ -353,10 +353,10 @@ const STYLES = `
 }
 
 .sh-timer-sec {
-  min-width: 34px;
+  min-width: 38px;
   text-align: right;
   font-family: var(--font-display);
-  font-size: 0.9rem;
+  font-size: 0.98rem;
   font-weight: 700;
   color: #5F3DC4;
 }
@@ -442,7 +442,7 @@ const STYLES = `
   .sh-prompt-pill {
     min-height: 38px;
     padding: 3px 14px;
-    font-size: 0.94rem;
+    font-size: 1.04rem;
   }
   .sh-word-grid {
     grid-template-columns: repeat(4, minmax(0, 1fr));

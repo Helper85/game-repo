@@ -55,6 +55,7 @@ export const WORD_BANK = {
   pizza: { ko: '피자', phonics: 'piz · za', topic: 'food', grade: '초등 3-4', emoji: '🍕', sentence: 'Let us make cheese pizza!', sentenceKo: '치즈 피자를 만들어요!' },
   dough: { ko: '피자 반죽', phonics: 'd · ough', topic: 'food', grade: '초등 5-6', emoji: '🥣', sentence: 'Roll the pizza dough flat!', sentenceKo: '피자 반죽을 둥글게 밀어요!' },
   sauce: { ko: '소스', phonics: 's · au · ce', topic: 'food', grade: '초등 5-6', emoji: '🥫', sentence: 'Spread red tomato sauce on the dough.', sentenceKo: '반죽 위에 빨간 토마토 소스를 발라요.' },
+  'tomato sauce': { ko: '토마토 소스', phonics: 'to·ma·to sauce', topic: 'food', grade: '초등 3-4', emoji: '🍅', sentence: 'Spread tomato sauce on the pizza!', sentenceKo: '피자 위에 토마토 소스를 발라요!' },
   cheese: { ko: '치즈', phonics: 'ch · ee · se', topic: 'food', grade: '초등 3-4', emoji: '🧀', sentence: 'I put cheese on the pizza.', sentenceKo: '피자 위에 치즈를 올려요.' },
   tomato: { ko: '토마토', phonics: 'to · ma · to', topic: 'food', grade: '초등 3-4', emoji: '🍅', sentence: 'The tomato is red and round.', sentenceKo: '토마토는 빨갛고 둥글어요.' },
   pepperoni: { ko: '페퍼로니', phonics: 'pep · per · o · ni', topic: 'food', grade: '초등 5-6', emoji: '🍕', sentence: 'Add four pepperoni slices!', sentenceKo: '페퍼로니 네 조각을 올려요!' },
